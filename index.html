@@ -282,6 +282,7 @@
         /* 家教模式：中英對照切換、跟讀結果上色 */
         #chat-tutor[data-fb="zh"] .te, #chat-tutor[data-fb="en"] .tz { display: none; }
         .te { font-style: italic; opacity: .85; }
+        .tsay { flex-shrink: 0; border: 0; background: transparent; padding: 0 .15rem; font-size: .95rem; line-height: 1.4; opacity: .75; cursor: pointer; }
         .tw { border: 0; background: transparent; padding: 0 .1rem; font: inherit; color: inherit; border-radius: .4rem; }
         .tw.ok { color: var(--green-d); background: var(--green-t); }
         .tw.bad { color: var(--red-d); background: var(--red-t); text-decoration: underline wavy; text-underline-offset: 4px; }
@@ -1970,6 +1971,7 @@ function mastery(d) { srsInit(d); return Math.max(0, Math.min(3, d.box - 1)); }
 // 導航與畫面
 // ============================================================
 function switchTab(tab) {
+    if (G.tutor?.drill) drillStop();
     stopListen();
     G.tab = tab;
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
@@ -4253,6 +4255,7 @@ async function sendChat() {
 // ============================================================
 function setChatMode(k) {
     if (G.chat.mode === k) return;
+    drillStop();
     stopListen();
     window.speechSynthesis?.cancel();
     G.chat.mode = k;
@@ -4300,11 +4303,21 @@ At most 3 items in "fix". Reply with one valid JSON object only.`;
 // 中英對照：o 可以是 {zh,en} 或純文字
 function tutorBi(o, attrs = '') {
     if (!o) return '';
-    if (typeof o === 'string') return o.trim() ? `<div ${attrs}><span class="tz block">${esc(o)}</span></div>` : '';
+    if (typeof o === 'string') o = { zh: o };
     const zh = String(o.zh || '').trim(), en = String(o.en || '').trim();
     if (!zh && !en) return '';
-    return `<div ${attrs}>${zh ? `<span class="tz block">${esc(zh)}</span>` : ''}${en ? `<span class="te block">${esc(en)}</span>` : ''}</div>`;
+    return `<div ${attrs}><div class="flex gap-1 items-start"><div class="flex-1 min-w-0">${zh ? `<span class="tz block">${esc(zh)}</span>` : ''}${en ? `<span class="te block">${esc(en)}</span>` : ''}</div>
+        <button class="tsay" data-zh="${esc(zh)}" data-en="${esc(en)}" onclick="speakBi(this.dataset)" aria-label="唸出這段">🔊</button></div></div>`;
 }
+
+// 依「中英對照／只看中文／English only」決定唸哪幾段；沒有中文語音時改唸英文
+function biParts(o) {
+    const zh = String(o?.zh || '').trim(), en = String(o?.en || '').trim();
+    const useZh = !!(zh && zhVoice && S.tutorFb !== 'en');
+    const useEn = !!(en && (S.tutorFb !== 'zh' || !useZh));
+    return [...(useZh ? splitLang(zh) : []), ...(useEn ? splitLang(en) : [])];
+}
+function speakBi(o) { speakMix(biParts(o)); }
 
 const TUTOR_FB = { both: '中英對照', zh: '只看中文', en: 'English only' };
 function cycleTutorFb() {
@@ -4322,7 +4335,7 @@ function renderTutor() {
     el.innerHTML = `
     <div class="flex items-center justify-between mb-3 gap-2"><h2 class="text-2xl font-black">🧑‍🏫 英文家教</h2>
         <div class="flex gap-2"><button id="tutor-fb" class="btn white sm" onclick="cycleTutorFb()" title="糾正說明的語言">🌐 ${TUTOR_FB[el.dataset.fb]}</button><button class="btn white sm" onclick="resetTutor()">↺ 清空</button></div></div>
-    <div class="card p-3 text-sm mb-3" style="background:var(--green-t);border-color:#c5e6bb;color:var(--green-d)">💡 用中文說你想講什麼，或打英文單字、句子。家教會教你<b>怎麼說</b>、<b>怎麼唸</b>（重音、連音、台灣人常錯的音），再按 🎤 跟著唸，用中英文幫你糾正。</div>
+    <div class="card p-3 text-sm mb-3" style="background:var(--green-t);border-color:#c5e6bb;color:var(--green-d)">💡 用中文說你想講什麼，或打英文單字、句子。家教會教你<b>怎麼說</b>、<b>怎麼唸</b>（重音、連音、台灣人常錯的音），再按 🎤 跟著唸，或按 🎓 跟讀課讓家教一段一段帶你唸，唸錯會用中英文糾正你。</div>
     <div id="tutor-picks" class="flex gap-2 overflow-x-auto noscroll -mx-4 px-4 pb-3"></div>
     <div id="tutor-box" class="space-y-3 pb-28"></div>
     <div class="fixed left-0 right-0 z-20" style="bottom:calc(64px + env(safe-area-inset-bottom))">
@@ -4366,6 +4379,7 @@ function tutorVoice() {
 }
 
 function resetTutor() {
+    drillStop();
     stopListen();
     G.tutor.gen = (G.tutor.gen || 0) + 1;
     G.tutor.history = [];
@@ -4435,7 +4449,8 @@ function addTutorLesson(d) {
             <div class="flex gap-2 mt-3 flex-wrap">
                 <button class="btn blue sm" onclick="tutorSpeak(${n})">🔊 聽</button>
                 <button class="btn white sm" onclick="tutorSpeak(${n}, .55)">🐢 慢速</button>
-                ${SR ? `<button id="L${n}-mic" class="btn red sm" onclick="tutorPractice(${n})">🎤 跟我唸</button>` : ''}
+                ${SR ? `<button id="L${n}-mic" class="btn red sm" onclick="tutorPractice(${n})">🎤 跟我唸</button>
+                <button class="btn purple sm" onclick="drillStart(${n})">🎓 跟讀課</button>` : ''}
             </div>
             <div class="text-[11px] mt-1" style="color:var(--muted)">點任何一個字可以單獨聽</div>` : ''}
             ${chunks.length ? `<div class="mt-3"><div class="text-xs font-black" style="color:var(--green-d)">🗣️ 拆開唸（大寫＝重音）</div>
@@ -4447,10 +4462,13 @@ function addTutorLesson(d) {
                 ${alts.map(a => `<div class="flex items-center gap-2 mt-1.5"><button class="text-left border-0 bg-transparent p-0 flex-1 min-w-0" data-t="${esc(a.english)}" onclick="speak(this.dataset.t)"><span class="font-black" style="color:var(--green-d)">🔊 ${esc(a.english)}</span>${a.zh || a.note ? `<span class="block text-xs" style="color:var(--muted)">${esc(a.zh || a.note)}</span>` : ''}</button>
                     <button class="btn white sm shrink-0" data-t="${esc(`教我唸：${a.english}`)}" onclick="tutorSend(this.dataset.t)">練這句</button></div>`).join('')}</div>` : ''}
             ${tutorBi(d.tip, 'class="text-xs mt-3" style="color:#8a6500"')}
+            <div id="L${n}-drill"></div>
             <div id="L${n}-res"></div>
         </div></div>`);
     $('tutor-box').lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    if (target) speak(target);
+    const intro = biParts(d.answer);
+    if (intro.length) speakMix([...intro, ...(target ? [{ text: target }] : [])]);
+    else if (target) speak(target);
 }
 
 function tutorSpeak(n, rate) { const L = G.tutor.lessons[n]; if (L?.target) speak(L.target, rate); }
@@ -4487,8 +4505,9 @@ function tutorGradeWords(L, heardText) {
 function tutorPractice(n) {
     const L = G.tutor.lessons[n];
     if (!L?.target) return;
+    if (G.tutor.drill) drillStop();
     if (G.rec) { stopListen(); return; }
-    window.speechSynthesis?.cancel();
+    speakId++; window.speechSynthesis?.cancel();
     const btn = $(`L${n}-mic`);
     btn.textContent = '👂 請唸…'; btn.classList.add('wiggle');
     $(`L${n}-res`).innerHTML = `<div class="mt-3 text-sm p-2 rounded-xl" style="background:var(--bg)"><span id="L${n}-heard" style="color:var(--muted)">請大聲唸出上面的英文 🎙️</span></div>`;
@@ -4528,6 +4547,7 @@ function tutorShowResult(n, r) {
     </div>`;
     L.best = Math.max(L.best, score);
     bumpStat('tutorTries');
+    if (score >= 100 || !apiKey) setTimeout(() => { if (G.tutor.lessons[n] === L && !G.rec) speakBi(head); }, 500);
     if (score >= 100) {
         playSound('correct');
         if (!L.perfect) { L.perfect = true; S.coins += 2; cheer(4); progressEggs(1); bumpStat('tutorPerfect'); toast('🎉 發音完美！+2 🪙', 'good'); }
@@ -4554,12 +4574,136 @@ async function tutorFeedback(n, heard, missed, score) {
         el.innerHTML = `<div class="mt-2 p-2 rounded-xl" style="background:var(--orange-t)">
             <div class="text-xs font-black mb-1" style="color:var(--orange-d)">🧑‍🏫 家教糾正</div>
             ${tutorBi(d)}
-            ${fix.map(x => `<div class="mt-2"><button class="border-0 bg-transparent p-0 font-black" style="color:var(--red-d)" data-t="${esc(x.word)}" onclick="speak(this.dataset.t, .55)">🔊 ${esc(x.word)}</button>${x.heardAs ? `<span class="text-xs" style="color:var(--muted)">（被聽成 ${esc(x.heardAs)}）</span>` : ''}${tutorBi(x)}</div>`).join('')}
+            ${fix.map(x => `<div class="mt-2"><button class="border-0 bg-transparent p-0 font-black" style="color:var(--red-d)" data-t="${esc(x.word)}" onclick="speak(this.dataset.t, .55)">🔊 ${esc(x.word)}</button><span class="text-xs" style="color:var(--muted)">（${x.heardAs ? `你唸成 ${esc(x.heardAs)} → ` : ''}請更正為 <b style="color:var(--green-d)">${esc(x.word)}</b>）</span>${tutorBi(x)}</div>`).join('')}
         </div>`;
+        const f = fix[0];
+        if (!G.rec && !G.tutor.drill) speakBi({
+            zh: `${d.zh || ''} ${f ? `${f.heardAs ? `你唸成 ${f.heardAs}，` : ''}請更正為 ${f.word}。${f.zh || ''}` : ''}`,
+            en: `${d.en || ''} ${f ? `Please say ${f.word}. ${f.en || ''}` : ''}`
+        });
     } catch (e) {
         const el = $(`L${n}-fb`);
         if (el && G.tutor.lessons[n] === L) el.innerHTML = `<div class="mt-2 text-xs" style="color:var(--red-d)">⚠️ ${esc(e.message || '家教分析失敗，再唸一次試試')}</div>`;
     }
+}
+
+// ---------- 跟讀課：家教一段一段帶唸，唸錯當場用中英文糾正，再唸一次 ----------
+const cleanWord = w => String(w || '').replace(/^[^\w']+|[^\w']+$/g, '');
+function drillStart(n) {
+    const L = G.tutor.lessons[n];
+    if (!L?.target || !SR) return;
+    drillStop();
+    const chunks = (Array.isArray(L.chunks) ? L.chunks : []).map(c => String(c?.text || '').trim()).filter(Boolean);
+    const steps = chunks.length > 1 ? [...chunks, L.target] : [L.target];
+    G.tutor.drill = { n, L, steps, i: 0, tries: 0, silent: 0, results: [] };
+    drillStep();
+}
+function drillStop() {
+    const D = G.tutor.drill;
+    G.tutor.drill = null;           // 先清掉，讓還在跑的回呼知道課已經停了
+    if (!D) return;
+    stopListen();
+    speakId++; window.speechSynthesis?.cancel();
+    const el = $(`L${D.n}-drill`);
+    if (el) el.innerHTML = '';
+}
+function drillAlive(D) { return !!D && G.tutor.drill === D && G.tutor.lessons[D.n] === D.L; }
+function drillRender(D, status, extra = '', wordOk = null) {
+    const el = $(`L${D.n}-drill`);
+    if (!el) return;
+    const text = D.steps[D.i], whole = D.steps.length > 1 && D.i === D.steps.length - 1;
+    const shown = wordOk ? text.split(/\s+/).map((w, i) => `<span class="tw ${wordOk[i] ? 'ok' : 'bad'}">${esc(w)}</span>`).join(' ') : esc(text);
+    el.innerHTML = `<div class="mt-3 p-3 rounded-xl" style="background:var(--blue-t)">
+        <div class="flex items-center justify-between gap-2"><span class="text-xs font-black" style="color:var(--blue-d)">🎓 跟讀課 ${D.i + 1}/${D.steps.length}${whole ? '・整句' : ''}</span>
+            <span class="flex gap-1"><button class="btn white sm" onclick="drillListen(G.tutor.drill)" title="直接換我唸">🎤</button><button class="btn white sm" onclick="drillStop()">⏹ 停止</button></span></div>
+        <div class="text-lg font-black mt-1 leading-relaxed">${shown}</div>
+        <div class="text-sm mt-1 font-black" style="color:var(--blue-d)">${status}</div>${extra}</div>`;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function drillStep() {
+    const D = G.tutor.drill;
+    if (!drillAlive(D)) return;
+    D.tries = 0;
+    const text = D.steps[D.i], whole = D.steps.length > 1 && D.i === D.steps.length - 1;
+    const cue = D.i === 0 ? { zh: '請跟我唸', en: 'Repeat after me.' } : whole ? { zh: '現在唸整句', en: 'Now the whole sentence.' } : { zh: '下一段', en: 'Next one.' };
+    drillRender(D, '🔊 先聽家教唸…');
+    speakMix([...biParts(cue), { text, rate: .75 }], () => drillListen(D));
+}
+function drillListen(D) {
+    if (!drillAlive(D)) return;
+    speakId++; window.speechSynthesis?.cancel();
+    stopListen();
+    drillRender(D, '🎤 換你唸！');
+    let got = false;
+    const ls = D.ls = (D.ls || 0) + 1;   // 每次聆聽一個編號，舊的回呼一律忽略
+    listen('en-US', (heard, final, alts) => {
+        if (!drillAlive(D) || got || D.ls !== ls) return;
+        if (!final) { drillRender(D, `👂 ${esc(heard)}`); return; }
+        got = true;
+        stopListen();
+        const words = D.steps[D.i].split(/\s+/);
+        const best = [heard, ...alts].map(t => ({ t, ...tutorGradeWords({ words }, t) })).sort((a, b) => b.score - a.score)[0];
+        drillJudge(D, best, words);
+    }, () => { if (!got && drillAlive(D) && D.ls === ls) drillMiss(D, null); });
+}
+function drillNext(D) {
+    if (!drillAlive(D)) return;
+    if (D.i >= D.steps.length - 1) drillDone(D);
+    else { D.i++; drillStep(); }
+}
+function drillJudge(D, r, words) {
+    D.silent = 0;
+    if (r.score >= 100) {
+        playSound('correct');
+        D.results.push(D.tries);
+        drillRender(D, `✅ 我聽到：${esc(r.t)}`, '', r.wordOk);
+        const praise = pick([{ zh: '很好！', en: 'Great!' }, { zh: '唸得很清楚！', en: 'Very clear!' }, { zh: '沒錯！', en: "That's right!" }, { zh: '太棒了！', en: 'Nice!' }]);
+        speakMix(biParts(praise), () => drillNext(D));
+        return;
+    }
+    drillMiss(D, r, words.filter((_, i) => !r.wordOk[i]).map(cleanWord).filter(Boolean), r.wordOk);
+}
+function drillMiss(D, r, missed = [], wordOk = null) {
+    if (!drillAlive(D)) return;
+    const text = D.steps[D.i];
+    if (!r) {
+        // 沒聽到聲音：連續兩次就暫停，等使用者按 🎤
+        if (++D.silent >= 2) { drillRender(D, '⏸ 一直沒聽到聲音，按 🎤 再唸一次，或按停止'); return; }
+        const say = { zh: '我沒聽到，請再唸一次', en: "I didn't hear you. Please say it again." };
+        drillRender(D, '🤫 沒聽到聲音', tutorBi(say, 'class="mt-2 text-sm"'));
+        speakMix([...biParts(say), { text, rate: .75 }], () => drillListen(D));
+        return;
+    }
+    D.tries++;
+    playSound('wrong');
+    const plain = text.replace(/[.!?,;:。！？]+$/, '');
+    const fix = missed.join(' ') || plain;
+    const giveUp = D.tries >= 3;
+    const say = giveUp
+        ? { zh: `正確是 ${plain}。沒關係，我們先往下`, en: `It's "${plain}". That's OK, let's move on.` }
+        : { zh: `你唸成 ${r.t || '…'}。請更正為 ${fix}，再跟我唸一次`, en: `Please say "${fix}". Try again.` };
+    drillRender(D, `❌ 我聽到：${esc(r.t || '（聽不清楚）')}`,
+        `${missed.length ? `<div class="mt-2 text-sm">請更正為 ${missed.map(w => `<button class="pill" style="background:var(--green-t);color:var(--green-d);border:0" data-t="${esc(w)}" onclick="speak(this.dataset.t, .55)">🔊 ${esc(w)}</button>`).join(' ')}</div>` : ''}${tutorBi(say, 'class="mt-2 text-sm"')}`, wordOk);
+    const demo = giveUp ? [{ text, rate: .75 }] : [...(fix !== plain ? [{ text: fix, rate: .6 }] : []), { text, rate: .75 }];
+    speakMix([...biParts(say), ...demo], () => {
+        if (!drillAlive(D)) return;
+        if (giveUp) { D.results.push(3); drillNext(D); } else drillListen(D);
+    });
+}
+function drillDone(D) {
+    const L = D.L, n = D.n;
+    G.tutor.drill = null;
+    const first = D.results.filter(t => t === 0).length;
+    const el = $(`L${n}-drill`);
+    if (el) el.innerHTML = `<div class="mt-3 p-3 rounded-xl text-center" style="background:var(--green-t)">
+        <div class="text-lg font-black" style="color:var(--green-d)">🎉 跟讀課完成！</div>
+        <div class="text-sm mt-1" style="color:var(--muted)">一次就唸對 ${first}/${D.steps.length} 段</div>
+        <div class="flex gap-2 mt-3"><button class="btn white sm flex-1" onclick="drillStart(${n})">🔁 再練一次</button>
+            <button class="btn sm flex-[2]" onclick="tutorSend('請再給我一句相關、難度差不多的句子練習')">➡️ 下一句</button></div></div>`;
+    playSound('win');
+    if (!L.drilled) { L.drilled = true; S.coins += 2; cheer(4); progressEggs(1); toast('🎓 跟讀課完成！+2 🪙', 'good'); }
+    bumpStat('tutorDrill'); markActive(); save();
+    speakMix(biParts(first === D.steps.length ? { zh: '全部一次唸對，太厲害了！', en: 'All correct on the first try. Amazing!' } : { zh: '完成了！你越唸越好。', en: "All done! You're getting better." }));
 }
 
 // 從圖鑑單字直接找家教
@@ -4573,22 +4717,59 @@ function tutorWord(word) {
 // ============================================================
 // 聲音
 // ============================================================
-let voice = null;
+let voice = null, zhVoice = null, speakId = 0;
 function pickVoice() {
-    const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^en[-_]/i.test(v.lang));
-    if (!vs.length) return;
-    voice = ['Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Samantha', 'Google UK English Female', 'Microsoft Zira'].map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /en-US/i.test(v.lang)) || vs[0];
+    const all = window.speechSynthesis?.getVoices() || [];
+    const vs = all.filter(v => /^en[-_]/i.test(v.lang));
+    if (vs.length) voice = ['Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Samantha', 'Google UK English Female', 'Microsoft Zira'].map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /en-US/i.test(v.lang)) || vs[0];
+    // 中文語音：優先台灣國語
+    const zs = all.filter(v => /^(zh|cmn)/i.test(v.lang));
+    const tw = zs.filter(v => /TW|Hant/i.test(v.lang));
+    zhVoice = ['HsiaoChen', 'HsiaoYu', 'Yating', 'Hanhan', 'Zhiwei', '國語', 'Meijia'].map(n => tw.find(v => v.name.includes(n))).find(Boolean) || tw[0] || zs[0] || null;
 }
 if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }
 
 function speak(text, rate) {
     if (!window.speechSynthesis || !text) return;
+    speakId++;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
     if (voice) u.voice = voice;
     u.lang = voice?.lang || 'en-US';
     u.rate = rate || S.rate || 0.85;
     setTimeout(() => speechSynthesis.speak(u), 60);
+}
+
+// 中英混合朗讀：把一句話切成中文段、英文段，各用對應語音依序唸
+function splitLang(text, rate) {
+    return String(text || '').replace(/[\u{1F300}-\u{1FAFF}☀-➿️‍]/gu, ' ')
+        .split(/([㐀-鿿豈-﫿　-〿！-｠]+)/)
+        .map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t))
+        .map(t => ({ text: t, zh: /[㐀-鿿]/.test(t), rate }));
+}
+// onDone：全部唸完才呼叫；中途被別的朗讀打斷就不呼叫
+function speakMix(parts, onDone) {
+    const id = ++speakId;
+    let fired = false;
+    const done = () => { if (fired || id !== speakId) return; fired = true; onDone?.(); };
+    const list = parts.filter(p => p?.text && (!p.zh || zhVoice));
+    if (!window.speechSynthesis || !list.length) { setTimeout(done, 0); return; }
+    speechSynthesis.cancel();
+    // 保險：有些瀏覽器不觸發 onend，依字數估一個寬鬆的時間
+    const est = list.reduce((t, p) => t + p.text.length * (p.zh ? 320 : 110) / (p.rate || 1), 2500);
+    setTimeout(() => {
+        if (id !== speakId) return;
+        list.forEach((p, i) => {
+            const u = new SpeechSynthesisUtterance(p.text);
+            const v = p.zh ? zhVoice : voice;
+            if (v) u.voice = v;
+            u.lang = v?.lang || (p.zh ? 'zh-TW' : 'en-US');
+            u.rate = p.rate || (p.zh ? 1.05 : S.rate || 0.85);
+            if (i === list.length - 1) { u.onend = done; u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') done(); }; }
+            speechSynthesis.speak(u);
+        });
+        setTimeout(done, est);
+    }, 60);
 }
 
 // Q 版音效（sfx/*.mp3）：檔案放不出來時退回下面的合成音
