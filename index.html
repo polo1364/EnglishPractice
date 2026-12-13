@@ -64,28 +64,55 @@
 
         /* ===== 選項按鈕 ===== */
         .opt {
-            width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-bottom-width: 5px;
-            border-radius: 16px; padding: .95rem 1rem; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: .7rem;
-            transition: transform .08s, border-color .15s, background .15s;
+            --oc: #58b947; position: relative; width: 100%; min-height: 62px; background: #fff; border: 2px solid var(--line); border-radius: 18px;
+            padding: .9rem .8rem .8rem; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; gap: .5rem;
+            box-shadow: 0 4px 0 color-mix(in srgb, var(--oc) 30%, #e3ebdf); transition: transform .1s, box-shadow .1s, border-color .15s, background .15s;
         }
-        .opt:hover:not(:disabled) { border-color: #b9d7f0; background: #f6fbff; }
-        .opt:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 3px; }
-        .opt .k { flex-shrink: 0; width: 1.7rem; height: 1.7rem; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; font-size: .75rem; color: var(--muted); }
-        .opt.ok { border-color: var(--green); background: var(--green-t); color: var(--green-d); }
-        .opt.bad { border-color: var(--red); background: var(--red-t); color: var(--red-d); animation: shake .4s; }
+        .opt:nth-child(4n+2) { --oc: #3b9ae1; }
+        .opt:nth-child(4n+3) { --oc: #ff8a3d; }
+        .opt:nth-child(4n+4) { --oc: #e65c9c; }
+        .opt::before { content: ''; position: absolute; left: 14px; right: 14px; top: -2px; height: 5px; border-radius: 0 0 6px 6px; background: var(--oc); }
+        .opt:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--oc); }
+        .opt:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--oc) 30%, #e3ebdf); }
+        .opt .k { position: absolute; top: 7px; left: 9px; font-size: .65rem; font-weight: 900; color: var(--oc); }
+        .opt.ok { --oc: var(--green); border-color: var(--green); background: var(--green-t); color: var(--green-d); animation: optPop .35s; }
+        .opt.bad { --oc: var(--red); border-color: var(--red); background: var(--red-t); color: var(--red-d); animation: shake .4s; }
+        .opt.ok::after, .opt.bad::after { position: absolute; top: -10px; right: -6px; width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 900; border: 2px solid #fff; }
+        .opt.ok::after { content: '✓'; background: var(--green); }
+        .opt.bad::after { content: '✕'; background: var(--red); }
+        @keyframes optPop { 50% { transform: scale(1.05); } }
         .opt:disabled { cursor: default; }
-        .opt.center { justify-content: center; text-align: center; }
+        .opt.left { justify-content: flex-start; text-align: left; padding-left: 1.5rem; }
+
+        /* ===== 出題：對手的泡泡＋題卡 ===== */
+        .ask { display: flex; align-items: flex-end; justify-content: flex-end; gap: .5rem; margin-top: .7rem; }
+        .ask-b { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 18px 18px 5px 18px; padding: .45rem .85rem; font-weight: 900; font-size: 1.02rem; }
+        .ask-foe { font-size: 2.3rem; line-height: 1; animation: bob 1.6s ease-in-out infinite; }
+        .qcard { position: relative; margin: .7rem 0 1.1rem; background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 1.4rem 1rem 1.1rem; text-align: center; overflow: hidden; }
+        .qcard::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: repeating-linear-gradient(90deg, var(--qc) 0 16px, transparent 16px 24px); opacity: .55; }
+        .orb { position: relative; width: 100px; height: 100px; border-radius: 50%; border: 0; font-size: 2.6rem; color: #fff;
+            background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.45), transparent 42%), var(--qc); box-shadow: 0 6px 0 color-mix(in srgb, var(--qc) 60%, #000); }
+        .orb::before, .orb::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--qc); opacity: 0; animation: orbRing 2.2s ease-out infinite; pointer-events: none; }
+        .orb::after { animation-delay: 1.1s; }
+        @keyframes orbRing { from { transform: scale(.95); opacity: .5; } to { transform: scale(1.35); opacity: 0; } }
+        .orb:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--qc) 60%, #000); }
+        .orb.sm { width: 58px; height: 58px; font-size: 1.5rem; background: #fff; border: 2px solid var(--line); box-shadow: 0 4px 0 #dfe7da; }
+        .orb.sm::before, .orb.sm::after { display: none; }
 
         /* ===== 字母方塊 ===== */
         .tile {
-            min-width: 2.8rem; height: 3rem; padding: 0 .6rem; border-radius: 12px; background: #fff; border: 2px solid var(--line); border-bottom-width: 5px;
-            font-size: 1.35rem; font-weight: 900; display: grid; place-items: center; text-transform: lowercase; transition: transform .08s, opacity .15s;
+            --oc: #58b947; min-width: 2.9rem; height: 2.9rem; padding: 0 .55rem; border-radius: 999px; background: #fff; border: 2px solid color-mix(in srgb, var(--oc) 45%, #fff);
+            box-shadow: 0 4px 0 color-mix(in srgb, var(--oc) 35%, #e3ebdf); font-size: 1.35rem; font-weight: 900; display: grid; place-items: center; text-transform: lowercase;
+            color: color-mix(in srgb, var(--oc) 70%, #24331f); transition: transform .08s, opacity .15s;
         }
-        .tile:active { transform: translateY(2px); border-bottom-width: 3px; }
-        .tile.used { opacity: .25; pointer-events: none; }
-        .slot { min-width: 2.2rem; height: 3rem; border-bottom: 4px solid #c9d6c3; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; margin: 0 2px; }
-        .slot.fixed { border-color: transparent; color: var(--muted); min-width: 1rem; }
-        .slot.filled { color: var(--blue-d); border-color: var(--blue); }
+        .tile:nth-child(4n+2) { --oc: #3b9ae1; }
+        .tile:nth-child(4n+3) { --oc: #ff8a3d; }
+        .tile:nth-child(4n+4) { --oc: #e65c9c; }
+        .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--oc) 35%, #e3ebdf); }
+        .tile.used { opacity: .2; pointer-events: none; transform: scale(.85); }
+        .slot { min-width: 2.2rem; height: 2.9rem; border: 2px dashed #c9d6c3; border-radius: 12px; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; margin: 2px; background: rgba(255,255,255,.6); }
+        .slot.fixed { border-color: transparent; background: none; color: var(--muted); min-width: 1rem; }
+        .slot.filled { color: var(--blue-d); border: 2px solid var(--blue); background: var(--blue-t); animation: optPop .25s; }
 
         /* ===== 怪獸 ===== */
         .monster-wrap { position: relative; display: inline-block; line-height: 1; cursor: pointer; user-select: none; }
@@ -3854,49 +3881,54 @@ function renderChallenge() {
     p.locked = false;
     renderPlayHead();
     hideSheet();
-    const combo = p.combo >= 3 ? `<span class="pill ml-2" style="background:var(--orange-t);color:var(--orange-d)">🔥 連擊 ×${p.combo}</span>` : '';
-    let main = '';
+    const combo = p.combo >= 3 ? `<span class="pill" style="margin-right:auto;align-self:center;background:var(--orange-t);color:var(--orange-d)">🔥 連擊 ×${p.combo}</span>` : '';
+    const foe = playFoe(p);
+    let main = '', extra = '';
     const w = c.w;
 
     if (c.type === 'meaning') {
-        main = `<div class="text-center my-6"><div class="text-4xl sm:text-5xl font-black break-words">${esc(w.word)}</div>
-            <button class="btn blue sm mt-3" onclick="speak(G.play.queue[G.play.qi].w.word)">🔊 再聽一次</button></div>`;
+        main = `<div class="text-4xl sm:text-5xl font-black break-words">${esc(w.word)}</div>
+            <button class="btn blue sm mt-4" onclick="speak(G.play.queue[G.play.qi].w.word)">🔊 再聽一次</button>`;
     } else if (c.type === 'listen') {
-        main = `<div class="flex justify-center gap-3 my-8">
-            <button class="btn blue text-3xl" style="width:96px;height:96px;border-radius:28px" onclick="speak(G.play.queue[G.play.qi].w.word)" aria-label="播放">🔊</button>
-            <button class="btn white text-2xl" style="width:72px;height:72px;border-radius:22px;align-self:end" onclick="speak(G.play.queue[G.play.qi].w.word, .5)" aria-label="慢速播放">🐢</button></div>`;
+        main = `<div class="flex justify-center items-end gap-3 py-2">
+            <button class="orb" onclick="speak(G.play.queue[G.play.qi].w.word)" aria-label="播放">🔊</button>
+            <button class="orb sm" onclick="speak(G.play.queue[G.play.qi].w.word, .5)" aria-label="慢速播放">🐢</button></div>`;
     } else if (c.type === 'reverse') {
-        main = `<div class="text-center my-6"><div class="text-3xl sm:text-4xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div><div class="text-sm mt-1" style="color:var(--muted)">${esc(w.pos || '')}</div></div>`;
+        main = `<div class="text-3xl sm:text-4xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div><div class="text-sm mt-1" style="color:var(--muted)">${esc(w.pos || '')}</div>`;
     } else if (c.type === 'fill') {
-        main = `<div class="card p-5 my-5 text-xl leading-relaxed text-center">${esc(c.sentence).replace('_____', '<span style="display:inline-block;min-width:90px;border-bottom:3px solid var(--blue);"></span>')}
-            <div class="text-sm mt-2" style="color:var(--muted)">${esc(w.trans || '')}</div></div>`;
+        main = `<div class="text-xl leading-relaxed">${esc(c.sentence).replace('_____', `<span style="display:inline-block;min-width:90px;border-bottom:3px dashed ${foe.c};"></span>`)}</div>
+            <div class="text-sm mt-2" style="color:var(--muted)">${esc(w.trans || '')}</div>`;
     } else if (c.type === 'spell') {
-        main = `<div class="text-center mt-5"><div class="text-3xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div>
-            <button class="btn blue sm mt-3" onclick="speak(G.play.queue[G.play.qi].w.word)">🔊 提示發音</button></div>
-            <div id="spell-slots" class="flex flex-wrap justify-center my-6"></div>
-            <div id="spell-tiles" class="flex flex-wrap justify-center gap-2"></div>`;
+        main = `<div class="text-3xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div>
+            <button class="btn blue sm mt-3" onclick="speak(G.play.queue[G.play.qi].w.word)">🔊 提示發音</button>
+            <div id="spell-slots" class="flex flex-wrap justify-center mt-5"></div>`;
+        extra = `<div id="spell-tiles" class="flex flex-wrap justify-center gap-2"></div>`;
     } else if (c.type === 'combine') {
-        main = `<div class="text-center mt-5"><div class="text-3xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div>
-            <div class="text-sm mt-1" style="color:var(--muted)">提示：「${esc(w.partMeans?.[0] || '?')}」＋「${esc(w.partMeans?.[1] || '?')}」</div></div>
-            <div id="combine-slots" class="flex items-center justify-center gap-2 my-6"></div>
-            <div id="combine-pieces" class="flex flex-wrap justify-center gap-2"></div>`;
+        main = `<div class="text-3xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div>
+            <div class="text-sm mt-1" style="color:var(--muted)">提示：「${esc(w.partMeans?.[0] || '?')}」＋「${esc(w.partMeans?.[1] || '?')}」</div>
+            <div id="combine-slots" class="flex items-center justify-center gap-2 mt-5"></div>`;
+        extra = `<div id="combine-pieces" class="flex flex-wrap justify-center gap-2"></div>`;
     } else if (c.type === 'grammar') {
-        main = `<div class="card p-5 my-5 text-xl leading-relaxed text-center font-black">${esc(c.question)}</div>`;
+        main = `<div class="text-xl leading-relaxed font-black">${esc(c.question)}</div>`;
     }
 
-    const opts = c.options ? `<div class="grid ${c.type === 'listen' ? 'grid-cols-2' : 'grid-cols-1'} gap-3">${c.options.map((o, i) =>
-        `<button class="opt ${c.type === 'listen' ? 'center' : ''}" data-i="${i}" onclick="answerOption(${i})"><span class="k">${i + 1}</span><span class="flex-1 break-words">${esc(o)}</span></button>`).join('')}</div>` : '';
+    const wide = c.type === 'grammar' || (c.options || []).some(o => String(o).length > 14);
+    const opts = c.options ? `<div class="grid ${wide ? 'grid-cols-1' : 'grid-cols-2'} gap-3">${c.options.map((o, i) =>
+        `<button class="opt ${wide ? 'left' : ''}" data-i="${i}" onclick="answerOption(${i})"><span class="k">${i + 1}</span><span class="break-words">${esc(o)}</span></button>`).join('')}</div>` : '';
 
-    $('play-body').innerHTML = `<div class="anim-in"><div class="flex items-center mt-3"><span class="text-lg font-black">${c.label}</span>${combo}</div>${main}${opts}</div>
+    $('play-body').innerHTML = `<div class="anim-in">
+            <div class="ask">${combo}<div class="ask-b">${c.label}</div><span class="ask-foe">${foe.e}</span></div>
+            <div class="qcard" style="--qc:${foe.c}">${main}</div>
+            ${extra}${opts}</div>
         ${p.timerSec ? '<div class="bar timer mt-5" style="height:8px"><i id="timer-bar" style="width:100%"></i></div>' : ''}`;
 
     const mic = SR ? `<button id="voice-btn" class="btn red flex-1" onclick="voiceAnswer()" title="用說的回答">🎤</button>` : '';
     if (c.type === 'spell') {
         renderSpell();
-        $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1" onclick="spellUndo()">⌫ 退回</button>${mic}<button class="btn flex-[2]" onclick="spellCheck()">確認</button></div>`;
+        $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1 whitespace-nowrap" onclick="spellUndo()">⌫ 退回</button>${mic}<button class="btn flex-[2]" onclick="spellCheck()">確認</button></div>`;
     } else if (c.type === 'combine') {
         renderCombine();
-        $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1" onclick="combineUndo()">⌫ 退回</button>${mic}</div>`;
+        $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1 whitespace-nowrap" onclick="combineUndo()">⌫ 退回</button>${mic}</div>`;
     } else {
         $('play-foot').innerHTML = p.kind === 'review' || p.kind === 'grammar' ? `<button class="btn white w-full sm" onclick="answerOption(-1)">我不知道，看答案</button>` : '';
     }
