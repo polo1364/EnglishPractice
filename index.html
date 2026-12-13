@@ -211,23 +211,37 @@
         .trail { border-radius: 26px; background: radial-gradient(circle at 2px 2px, rgba(36,51,31,.07) 1.5px, transparent 0) 0 0 / 20px 20px, linear-gradient(180deg, var(--rt) 0%, rgba(255,255,255,0) 100%); }
 
         /* ===== 競技場 ===== */
-        .battle-field { position: relative; height: 290px; border-radius: 22px; overflow: hidden; border: 2px solid var(--line);
-            background: radial-gradient(ellipse 60% 18% at 78% 47%, rgba(120,170,90,.45), transparent 70%),
-                        radial-gradient(ellipse 65% 18% at 25% 92%, rgba(120,170,90,.5), transparent 70%),
-                        linear-gradient(180deg, #bfe3ff 0%, #e6f6ff 45%, #d4efc4 46%, #bfe3a8 100%); }
+        .battle-field { position: relative; height: 290px; border-radius: 22px; overflow: hidden; border: 2px solid #b98a52;
+            background: radial-gradient(ellipse 30% 40% at 25% 60%, rgba(255,240,200,.7), transparent 70%), radial-gradient(ellipse 30% 40% at 75% 60%, rgba(255,240,200,.7), transparent 70%),
+                        linear-gradient(180deg, #fff3dc 0%, #ffe2b4 68%, transparent 68%),
+                        repeating-linear-gradient(90deg, #c99c62 0 38px, #b98a52 38px 40px); }
+        .battle-field::after { content: ''; position: absolute; left: 0; right: 0; top: 68%; height: 6px; background: #8b5e34; }
+        .battle-field .awning { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-radius: 0; z-index: 1; }
+        .battle-field .vs { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-8deg); z-index: 1; font-weight: 900; font-size: 1.4rem; color: #fff;
+            background: #ef5a5a; border: 3px solid #fff; border-radius: 12px; padding: .05rem .5rem; box-shadow: 0 3px 0 #c43d3d; }
+        .announcer { position: relative; background: #fffaf0; border: 2px dashed #e2d3ad; border-radius: 14px; padding: .6rem .8rem .6rem 2.4rem; font-weight: 900; font-size: .9rem; min-height: 44px; }
+        .announcer::before { content: '📣'; position: absolute; left: .7rem; top: .55rem; font-size: 1.1rem; }
         .b-mon { position: absolute; font-size: 84px; line-height: 1; animation: bob 2.4s ease-in-out infinite; }
-        .b-mon.me { font-size: 96px; }
+        .b-mon.me { font-size: 84px; }
         .b-mon.me > span { display: inline-block; transform: scaleX(-1); }
         .b-mon.hit { animation: hitFlash .45s; }
         @keyframes hitFlash { 0%, 100% { opacity: 1; } 20%, 60% { opacity: .2; transform: translateX(-6px); } 40%, 80% { opacity: 1; transform: translateX(6px); } }
         .b-mon.lunge-me { animation: lungeMe .4s ease; }
-        @keyframes lungeMe { 50% { transform: translate(60px, -40px); } }
+        @keyframes lungeMe { 50% { transform: translateX(70px) rotate(8deg); } }
         .b-mon.lunge-foe { animation: lungeFoe .4s ease; }
-        @keyframes lungeFoe { 50% { transform: translate(-60px, 40px); } }
+        @keyframes lungeFoe { 50% { transform: translateX(-70px) rotate(-8deg); } }
         .b-shadow { position: absolute; width: 90px; height: 14px; border-radius: 50%; background: rgba(36,51,31,.18); }
-        .hp-card { position: absolute; width: 46%; background: rgba(255,255,255,.92); border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px; z-index: 2; }
-        .move { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; border-radius: 16px; background: #fff; border: 2px solid var(--line); border-bottom-width: 5px; font-weight: 800; transition: transform .08s; }
-        .move:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 3px; }
+        .hp-card { position: absolute; width: 45%; background: #fffaf0; border: 2px solid #b98a52; border-radius: 12px; padding: 5px 9px; z-index: 2; box-shadow: 0 3px 0 #b98a52; }
+        .hp-card .bar { height: 10px !important; background: #ece4cf; }
+        .hp-card .bar > i { background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.5) 10px 12px); }
+        .hp-card .bar > i::after { display: none; }
+        .move { --oc: #58b947; position: relative; width: 100%; display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; border-radius: 16px; background: #fff;
+            border: 2px solid color-mix(in srgb, var(--oc) 35%, #fff); box-shadow: 0 4px 0 color-mix(in srgb, var(--oc) 30%, #e3ebdf); font-weight: 800; transition: transform .08s, box-shadow .08s; }
+        .move::before { content: ''; position: absolute; left: 14px; right: 14px; top: -2px; height: 4px; border-radius: 0 0 5px 5px; background: var(--oc); }
+        .grid > .move:nth-child(4n+2) { --oc: #3b9ae1; }
+        .grid > .move:nth-child(4n+3) { --oc: #ff8a3d; }
+        .grid > .move:nth-child(4n+4) { --oc: #e65c9c; }
+        .move:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--oc) 30%, #e3ebdf); }
         .move:disabled { opacity: .45; cursor: not-allowed; }
 
         .badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: .3rem .1rem; border: 0; background: none; }
@@ -3582,9 +3596,9 @@ function openArena() {
     const li = levelInfo(m), el = elOf(m.species);
     $('play-head').innerHTML = `<button class="btn white sm" onclick="closePlay()" aria-label="離開">✕</button><div class="flex-1 font-black text-lg">⚔️ 怪獸競技場</div><span class="pill" style="background:#fff1c2;color:#8a6500">🏆 ${S.arena.trophies}</span>`;
     $('play-body').innerHTML = `<div class="anim-in">
-        <div class="card p-4 flex items-center gap-3 arena-me">
+        <div class="nameplate p-4 mt-2 flex items-center gap-3 arena-me">
             <div class="text-5xl" style="${emojiStyle(m)}">${formOf(m).e}</div>
-            <div class="flex-1"><div class="font-black text-lg">${esc(m.name)} <span class="text-sm" style="color:var(--muted)">Lv.${li.lv}</span></div>
+            <div class="flex-1"><div class="text-[11px] font-black" style="color:#a0906a">🎫 參賽選手證</div><div class="font-black text-lg">${esc(m.name)} <span class="text-sm" style="color:var(--muted)">Lv.${li.lv}</span></div>
                 <div class="text-xs" style="color:var(--muted)">屬性 ${el.e}${el.n}・HP ${monBattleStats(m).max}・攻 ${monBattleStats(m).atk}・防 ${monBattleStats(m).def}・速 ${monBattleStats(m).spd}・戰績 ${S.arena.wins} 勝 ${S.arena.losses} 敗</div>
                 <div class="text-xs mt-1" style="color:var(--muted)">${el.e}${el.n} 剋 ${el.beats.map(b => ELEM[b].e + ELEM[b].n).join('、')}</div></div>
         </div>
@@ -3596,18 +3610,19 @@ function openArena() {
                     <button class="mini ${buddy ? '' : 'on'}" onclick="setBuddy('')"><div class="text-3xl">🙅</div><div class="text-xs font-black">單打</div><div class="text-[10px]" style="color:var(--muted)">1 對 1</div></button>
                     ${others.map(x => `<button class="mini ${buddy?.id === x.id ? 'on' : ''}" onclick="setBuddy('${x.id}')"><div class="text-3xl" style="${emojiStyle(x)}">${formOf(x).e}</div><div class="text-xs font-black truncate">${esc(x.name)}</div><div class="text-[10px]" style="color:var(--muted)">Lv.${levelInfo(x).lv} ${elOf(x.species).e}</div></button>`).join('')}
                 </div></div>`; })()}
-        <p class="text-xs my-3" style="color:var(--muted)">💡 答對單字題才能出招！Lv.3 / 6 / 9 會學到新技能；速度快的一方先攻、也比較容易閃避；親密度越高越容易爆擊。換夥伴可以到小屋的牧場。</p>
-        <div class="space-y-2">${TRAINERS.map((t, i) => {
+        <p class="note p-3 text-xs font-bold my-4">📌 答對單字題才能出招！Lv.3 / 6 / 9 會學到新技能；速度快的一方先攻、也比較容易閃避；親密度越高越容易爆擊。換夥伴可以到小屋的牧場。</p>
+        <div class="board"><div class="mb-3"><span class="board-title">📜 挑戰名單</span></div>
+        <div class="space-y-3">${TRAINERS.map((t, i) => {
             const open = i <= S.arena.rank, beaten = i < S.arena.rank;
             const sp = SPECIES.find(s => s.id === t.sp), fe = elOf(t.sp);
             const k = typeMult(m.species, t.sp);
-            return `<button class="card p-3 w-full flex items-center gap-3 text-left ${open ? '' : 'opacity-50'}" ${open ? `onclick="startBattle(${i})"` : ''}>
+            return `<button class="qnote w-full flex items-center gap-3 text-left border-0 ${open ? '' : 'opacity-60'}" ${open ? `onclick="startBattle(${i})"` : ''}>
                 <div class="w-8 text-center font-black" style="color:var(--muted)">${i + 1}</div>
                 <div class="text-4xl whitespace-nowrap" style="${open ? '' : 'filter:brightness(0);opacity:.3'}">${sp.forms[formIdx(t.lv)].e}${arenaBuddy() ? `<span class="text-2xl">${SPECIES.find(s => s.id === t.sp2).forms[formIdx(t.lv)].e}</span>` : ''}</div>
                 <div class="flex-1 min-w-0"><div class="font-black truncate">${open ? t.name : '???'}</div>
                     <div class="text-xs" style="color:var(--muted)">Lv.${t.lv}・${fe.e}${fe.n}${arenaBuddy() ? `＋${elOf(t.sp2).e}${elOf(t.sp2).n}` : ''}${open ? `・我方攻擊 ${multText(k)}` : ''}</div></div>
-                ${beaten ? '<span class="pill" style="background:var(--green-t);color:var(--green-d)">✓ 已擊敗</span>' : open ? '<span class="btn sm red">挑戰</span>' : '<span>🔒</span>'}
-            </button>`; }).join('')}</div>
+                ${beaten ? '<span class="score-stamp" style="--sc:var(--green-d);width:40px;height:40px;font-size:.85rem">勝</span>' : open ? '<span class="btn sm red">⚔️ 挑戰</span>' : '<span>🔒</span>'}
+            </button>`; }).join('')}</div></div>
     </div>`;
     $('play-foot').innerHTML = '';
 }
@@ -3656,22 +3671,24 @@ function renderBattle() {
     $('play-head').innerHTML = `<button class="btn white sm" onclick="confirmQuit()" aria-label="離開">✕</button><div class="flex-1 font-black">⚔️ VS ${esc(b.t.name)}</div>`;
     $('play-body').innerHTML = `
     <div class="battle-field">
-        <div class="hp-card" style="top:12px;left:12px">
+        <div class="awning"></div>
+        <div class="hp-card" style="top:36px;right:8px">
             <div class="flex justify-between text-sm font-black"><span>${esc(b.foe.name)}</span><span>Lv.${b.foe.lv} ${elOf(b.foe.sp).e}</span></div>
             ${hpBar(b.foe, 'var(--green)')}<div class="text-[11px] text-right hp-num" style="color:var(--muted)">${Math.max(0, Math.ceil(b.foe.hp))}/${b.foe.max}</div>
             ${b.foes.length > 1 ? `<div class="text-[10px]" style="color:var(--muted)">${foeLeft ? `後面還有 ${b.foes[b.fcur + 1].form.e}` : '最後一隻'}</div>` : ''}
         </div>
-        <div id="foe-mon" class="b-mon" style="top:34px;right:10%">${b.foe.form.e}</div>
-        <div class="b-shadow" style="top:128px;right:9%"></div>
-        <div id="me-mon" class="b-mon me" style="bottom:22px;left:9%"><span style="${emojiStyle(m)}">${formOf(m).e}</span></div>
-        <div class="b-shadow" style="bottom:16px;left:8%"></div>
-        <div class="hp-card" style="bottom:14px;right:12px">
+        <div id="foe-mon" class="b-mon" style="top:112px;right:9%">${b.foe.form.e}</div>
+        <div class="b-shadow" style="top:192px;right:8%;width:80px"></div>
+        <div id="me-mon" class="b-mon me" style="top:112px;left:9%"><span style="${emojiStyle(m)}">${formOf(m).e}</span></div>
+        <div class="b-shadow" style="top:192px;left:8%;width:80px"></div>
+        <div class="vs">VS</div>
+        <div class="hp-card" style="top:36px;left:8px">
             <div class="flex justify-between text-sm font-black"><span>${esc(m.name)}</span><span>Lv.${levelInfo(m).lv} ${elOf(m.species).e}</span></div>
             ${hpBar(b.me, 'var(--green)')}<div class="text-[11px] text-right hp-num" style="color:var(--muted)">${Math.max(0, Math.ceil(b.me.hp))}/${b.me.max}</div>
             ${mate ? `<div class="text-[10px]" style="color:var(--muted)">搭檔 ${formOf(mate.m).e} ${mate.side.hp > 0 ? `HP ${Math.ceil(mate.side.hp)}/${mate.side.max}` : '倒下了'}</div>` : ''}
         </div>
     </div>
-    <div class="card p-3 mt-3 text-sm font-black min-h-[44px]" id="battle-log">${b.log}</div>
+    <div class="announcer mt-3" id="battle-log">${b.log}</div>
     <div id="battle-panel" class="mt-3"></div>`;
     renderMoves();
 }
@@ -3724,7 +3741,7 @@ function chooseMove(kind) {
         : type === 'listen' ? `<button class="btn blue" onclick="speak(G.game.q.w.word)">🔊 再聽一次</button>`
         : type === 'fill' ? `<div class="text-lg">${esc(c.sentence).replace('_____', '<u>　　　</u>')}</div>`
         : `<div class="text-2xl font-black" style="color:var(--green-d)">${esc(w.mean)}</div>`;
-    $('battle-panel').innerHTML = `<div class="card p-3 text-center anim-in">
+    $('battle-panel').innerHTML = `<div class="qcard anim-in" style="--qc:#ef5a5a;margin:0;padding:1.1rem .9rem .9rem">
         <div class="text-xs font-black mb-2" style="color:var(--muted)">${c.label}</div>${prompt}
         <div class="bar timer mt-3" style="height:6px"><i id="timer-bar" style="width:100%"></i></div></div>
         <div class="grid grid-cols-2 gap-2 mt-2">${c.options.map((o, i) => `<button class="opt center" data-k="${i + 1}" data-i="${i}" onclick="battleAnswer(${i})"><span class="flex-1 break-words">${esc(o)}</span></button>`).join('')}</div>`;
@@ -3875,7 +3892,7 @@ function endBattle(win) {
     const b = G.game, m = activeMon(), duo = b.team.length > 1;
     stopGame(); stopTimer();
     G.play.finished = true;
-    let coins, xp = 0, extra = '';
+    let coins, xp = 0, extra = '', tro = 0;
     if (win) {
         const first = b.i === S.arena.rank;
         if (first) S.arena.rank = Math.min(TRAINERS.length, S.arena.rank + 1);
@@ -3884,7 +3901,8 @@ function endBattle(win) {
             am.wins = (am.wins || 0) + 1;
             if (am.wins === BRANCH_NEED.battle && isFinal(am)) toast(`⚔️ ${am.name} 可以變成戰鬥型了！點名字切換型態`, 'gold', 3600);
         });
-        S.arena.trophies += first ? 10 + b.i * 5 : 3;
+        tro = first ? 10 + b.i * 5 : 3;
+        S.arena.trophies += tro;
         gainShards(first ? 3 : 1, '競技場勝利');
         coins = Math.round((first ? 20 + b.i * 10 : 8) * (duo ? 1.5 : 1));
         xp = addMonsterXP(first ? 10 + b.i * 4 : 5);
@@ -3906,16 +3924,14 @@ function endBattle(win) {
     markActive();
     save();
     $('play-head').innerHTML = '';
-    $('play-body').innerHTML = `<div class="text-center pt-8 anim-in">
-        <div class="text-6xl">${win ? '🏆' : '💫'}</div>
-        <div class="text-3xl font-black mt-3">${win ? '勝利！' : '輸了…'}</div>
-        <div class="my-4">${monsterHTML(96, false)}</div>
-        <div class="font-black">${win ? `${esc(m.name)}${duo ? ` 和 ${esc(b.team[1].m.name)}` : ''} 打敗了 ${esc(b.t.name)}！` : `${esc(m.name)}${duo ? ` 和 ${esc(b.team[1].m.name)}` : ''} 累倒了…`}</div>
-        <div class="grid grid-cols-2 gap-2 mt-4 max-w-xs mx-auto">
-            <div class="card p-3"><div class="text-xl font-black" style="color:#a67c00">+${coins}</div><div class="text-xs" style="color:var(--muted)">🪙 金幣</div></div>
-            <div class="card p-3"><div class="text-xl font-black" style="color:var(--orange-d)">+${xp}</div><div class="text-xs" style="color:var(--muted)">⭐ 經驗</div></div>
-        </div>${extra}
-    </div>`;
+    const names = `${esc(m.name)}${duo ? ` 和 ${esc(b.team[1].m.name)}` : ''}`;
+    $('play-body').innerHTML = `<div class="pt-4">${logHTML({ kind: 'arena', trainer: b.t.name }, {
+        stamp: win ? '勝利' : '敗北', stampC: win ? '#d99a00' : '#9aa595', sad: !win,
+        headline: win ? `${names} 打敗了 ${b.t.name}！` : `${names} 累倒了…`,
+        say: win ? '我們贏了！觀眾都在歡呼耶！' : '呼…好強…先練等級，或換一隻屬性相剋的夥伴再來！',
+        loot: [{ e: '🪙', v: `+${coins}`, n: '金幣', c: '#a67c00' }, { e: '✨', v: `+${xp}`, n: '經驗', c: 'var(--orange-d)' }, { e: '🏆', v: `+${tro}`, n: '獎盃', c: '#8a6500' }],
+        extra: win ? extra : ''
+    })}</div>`;
     $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1" onclick="openArena()">回競技場</button><button class="btn red flex-1" onclick="startBattle(${win && TRAINERS[b.i + 1] && b.i + 1 <= S.arena.rank ? b.i + 1 : b.i})">${win && TRAINERS[b.i + 1] ? '下一位對手' : '再戰一次'}</button></div>`;
     if (G.modalQueue.length) setTimeout(runModalQueue, 900);
 }
@@ -4360,6 +4376,7 @@ function logTitle(p) {
     if (p.kind === 'boss') return { tag: `${p.region.emoji} ${p.region.name}・魔王巢穴`, title: `${p.region.boss} ${p.region.bossName}`, c: '#ef5a5a', cd: '#c43d3d' };
     if (p.kind === 'grammar') return { tag: '🏯 文法道館', title: `${p.topic?.e || ''} ${p.topic?.label || ''}`, c: '#8e6cef', cd: '#6a4bc9' };
     if (p.kind === 'fun') return { tag: '🎮 和怪獸玩', title: '快問快答', c: '#ff8a3d', cd: '#d4661c' };
+    if (p.kind === 'arena') return { tag: '⚔️ 怪獸競技場', title: `VS ${p.trainer}`, c: '#ef5a5a', cd: '#c43d3d' };
     return { tag: '📚 訓練場', title: '複習訓練', c: '#3b9ae1', cd: '#2675b5' };
 }
 function logHTML(p, { stamp, stampC, stars = null, headline, say, sad = false, loot = null, extra = '' }) {
