@@ -315,6 +315,28 @@
         .isle-say { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; background: #fff; border: 2px solid var(--line); border-radius: 12px;
             padding: .15rem .5rem; font-size: .72rem; font-weight: 900; white-space: nowrap; color: var(--ink, #24331f); }
 
+        /* ===== 圖鑑：卡冊與單字卡 ===== */
+        .dtabs { display: flex; gap: .35rem; padding-left: 1.2rem; }
+        .dtab { position: relative; top: 2px; padding: .5rem .95rem .45rem; border-radius: 14px 14px 0 0; border: 2px solid #eadcb8; border-bottom: 0;
+            background: #efe4c8; color: #8a7a55; font-weight: 900; font-size: .85rem; }
+        .dtab.on { background: #fffaf0; color: var(--ink, #24331f); z-index: 2; }
+        .wframe { --rc: #c4cdbf; position: relative; background: #fff; border: 3px solid var(--rc); border-radius: 16px; overflow: hidden; }
+        .wframe.r2 { --rc: #7cbcef; }
+        .wframe.r3 { --rc: #b98af5; }
+        .wframe.r3::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.7) 48%, transparent 60%);
+            background-size: 260% 100%; animation: holo 3.6s linear infinite; }
+        @keyframes holo { from { background-position: 150% 0; } to { background-position: -110% 0; } }
+        .wcard { text-align: left; padding: 0; box-shadow: 0 4px 0 color-mix(in srgb, var(--rc) 45%, #e3ebdf); transition: transform .1s, box-shadow .1s; }
+        .wcard:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--rc) 45%, #e3ebdf); }
+        .wcard-top { display: flex; justify-content: space-between; align-items: center; gap: .3rem; padding: .25rem .55rem; font-size: .7rem; font-weight: 900; background: var(--rt); color: var(--rcd); white-space: nowrap; }
+        .wcard-body { position: relative; padding: .45rem .6rem .55rem; }
+        .pips { display: flex; gap: 3px; }
+        .pips i { display: block; width: 9px; height: 9px; border-radius: 50%; background: #e3ebdf; }
+        .pips i.on { background: var(--green); }
+        .wrong-tag { position: absolute; right: 6px; top: 6px; background: var(--red-t); color: var(--red-d); font-size: .62rem; font-weight: 900; padding: .05rem .4rem; border-radius: 999px; }
+        .mslot { border: 2px dashed #e2d6b5; border-radius: 12px; padding: .3rem 0 .2rem; background: rgba(255,255,255,.55); }
+        .mslot.ok { border-style: solid; border-color: rgba(0,0,0,.06); background: rgba(255,255,255,.85); }
+
         /* ===== 結算：探險日誌 ===== */
         .log { position: relative; background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(180,160,110,.16) 29px 30px), #fffaf0; border: 2px solid #eadcb8;
             border-radius: 22px; padding: 1.2rem 1rem 1.3rem 1.65rem; box-shadow: 0 6px 0 #eadcb8; overflow: hidden; }
@@ -2384,8 +2406,9 @@ function selectRegion(id, i) {
 // ---------- 圖鑑 ----------
 function renderDex() {
     const all = Object.values(S.dex);
-    const toggle = `<div class="grid grid-cols-2 gap-1 p-1 rounded-2xl mb-3" style="background:#e3ebdf">
-        ${[['words', '📖 單字圖鑑'], ['mons', '🐾 怪獸圖鑑']].map(([k, l]) => `<button class="py-2 rounded-xl font-black text-sm border-0" style="${G.dexMode === k ? 'background:#fff;box-shadow:0 2px 0 var(--line)' : 'background:transparent;color:var(--muted)'}" onclick="G.dexMode='${k}'; renderDex()">${l}</button>`).join('')}</div>`;
+    const toggle = `<div class="dtabs">${[['words', '📖 單字卡冊'], ['mons', '🐾 怪獸卡冊']].map(([k, l]) =>
+        `<button class="dtab ${(G.dexMode || 'words') === k ? 'on' : ''}" onclick="G.dexMode='${k}'; renderDex()">${l}</button>`).join('')}</div>`;
+    const binder = (lc, html) => `<div class="mt-1">${toggle}</div><div class="log" style="--lc:${lc};--lcd:#8b5e34;border-top-left-radius:8px;padding-bottom:1.1rem">${html}</div>`;
     if (G.dexMode === 'mons') {
         const best = {};
         S.mons.forEach(x => { best[x.species] = Math.max(best[x.species] ?? -1, formIdx(levelInfo(x).lv)); });
@@ -2393,7 +2416,7 @@ function renderDex() {
         const alts = s => ['base', 'guard', 'battle'].filter(b => S.forms[`${s.id}_${b}`]);
         const found = SPECIES.reduce((a, s) => a + Math.min(best[s.id] ?? -1, 1) + 1 + alts(s).length, 0);
         const ready = collectReady();
-        $('tab-dex').innerHTML = `<div class="mt-1">${toggle}</div>
+        $('tab-dex').innerHTML = binder('#e65c9c', `
         <button class="card p-4 mb-3 flex items-center gap-3 w-full text-left" style="${ready ? 'border-color:var(--orange);background:var(--orange-t)' : ''}" onclick="openCollect()">
             <div class="text-3xl">🎁</div><div class="flex-1"><div class="font-black">收集獎勵</div><div class="text-xs" style="color:${ready ? 'var(--orange-d)' : 'var(--muted)'}">${ready ? `有 ${ready} 個獎勵可以領取！` : '收齊型態、單字可以拿稱號和專屬擺設'}</div></div>
             <div class="font-black" style="color:var(--muted)">${Object.keys(S.collect).length}/${collectList().length} ›</div></button>
@@ -2403,23 +2426,23 @@ function renderDex() {
             const cells = [...s.forms.map((f, i) => [f, i < 2 ? i <= b : alts(s).includes('base'), `Lv.${FORM_LV[i]}`]), ...['guard', 'battle'].map(k => [s.alt[k], alts(s).includes(k), branchMeta(k).icon + branchMeta(k).name])];
             return `<div class="card p-3" style="${b >= 0 ? `background:${s.tint}` : ''}">
                 <div class="flex items-baseline gap-2 mb-2"><div class="font-black text-sm">${b >= 0 ? s.name : '???'}</div><div class="text-xs" style="color:${b >= 0 ? s.color : 'var(--muted)'}">${b >= 0 ? s.type : s.legend ? `🌟 傳說種族・${LEGENDS.find(L => L.sp === s.id).need}` : (s.rare ? '稀有種族' : '尚未發現')}</div></div>
-                <div class="grid grid-cols-5 gap-1 text-center">${cells.map(([f, ok, hint]) => `<div><div class="text-3xl" style="${ok ? '' : 'filter:brightness(0);opacity:.15'}">${f.e}</div><div class="text-[10px]" style="color:var(--muted)">${ok ? f.n : hint}</div></div>`).join('')}</div>
-            </div>`; }).join('')}</div>`;
+                <div class="grid grid-cols-5 gap-1 text-center">${cells.map(([f, ok, hint]) => `<div class="mslot ${ok ? 'ok' : ''}"><div class="text-3xl" style="${ok ? '' : 'filter:brightness(0);opacity:.15'}">${f.e}</div><div class="text-[10px]" style="color:var(--muted)">${ok ? f.n : hint}</div></div>`).join('')}</div>
+            </div>`; }).join('')}</div>`);
         return;
     }
-    $('tab-dex').innerHTML = `<div class="mt-1">${toggle}</div>
+    $('tab-dex').innerHTML = binder('#58b947', `
     <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xl font-black">已收集 ${all.length} 個單字</h2>
+        <h2 class="text-xl font-black">已收集 ${all.length} 張單字卡</h2>
         <button class="btn sm purple" onclick="startReview()">💪 訓練場</button>
     </div>
     <input class="field mb-3" placeholder="搜尋英文或中文…" value="${esc(G.dexQuery)}" oninput="G.dexQuery=this.value; renderDexList()">
-    <div class="flex gap-2 overflow-x-auto noscroll -mx-4 px-4 pb-3">
+    <div class="flex gap-2 overflow-x-auto noscroll pb-3">
         <button class="chip ${G.dexRegion === 'all' ? 'active' : ''}" onclick="G.dexRegion='all'; renderDex()">全部 ${all.length}</button>
         ${wrongWords().length ? `<button class="chip ${G.dexRegion === 'wrong' ? 'active' : ''}" style="${G.dexRegion === 'wrong' ? '' : 'color:var(--red-d);border-color:#f5c2c2'}" onclick="G.dexRegion='wrong'; renderDex()">❌ 錯題本 ${wrongWords().length}</button>` : ''}
         ${dueWords().length ? `<button class="chip ${G.dexRegion === 'due' ? 'active' : ''}" onclick="G.dexRegion='due'; renderDex()">⏰ 待複習 ${dueWords().length}</button>` : ''}
         ${[...REGIONS, WORKSHOP].filter(r => regionWords(r.id).length).map(r => `<button class="chip ${G.dexRegion === r.id ? 'active' : ''}" onclick="G.dexRegion='${r.id}'; renderDex()">${r.emoji} ${regionWords(r.id).length}</button>`).join('')}
     </div>
-    <div id="dex-list"></div>`;
+    <div id="dex-list"></div>`);
     renderDexList();
 }
 
@@ -2443,11 +2466,15 @@ function renderDexList() {
         const r = regionMeta(d.region);
         const m = mastery(d);
         const dueIn = Math.ceil((d.due - Date.now()) / DAY);
-        return `<button class="card p-3 text-left relative" style="border-color:${rc[d.rarity]}55" onclick="openWord('${esc(d.word.toLowerCase())}')">
-            <div class="flex items-center justify-between text-xs"><span>${r.emoji}${d.lastWrong && !d.fixed ? ' <span style="color:var(--red-d)">❌</span>' : ''}</span><span style="color:${dueIn <= 0 ? 'var(--purple-d)' : 'var(--muted)'}">${dueIn <= 0 ? '⏰ 該複習' : `${dueIn} 天後`}</span></div>
-            <div class="text-lg font-black mt-1 break-words">${esc(d.word)}</div>
-            <div class="text-sm truncate" style="color:var(--muted)">${esc(d.mean)}</div>
-            <div class="flex gap-1 mt-2">${[0, 1, 2].map(i => `<span class="h-1.5 flex-1 rounded-full" style="background:${i < m ? 'var(--green)' : '#e3ebdf'}"></span>`).join('')}</div>
+        return `<button class="wframe wcard r${d.rarity || 1}" style="--rt:${r.t};--rcd:${r.cd}" onclick="openWord('${esc(d.word.toLowerCase())}')">
+            <div class="wcard-top"><span class="truncate">${r.emoji} ${esc(r.name)}</span><span>${'★'.repeat(d.rarity || 1)}</span></div>
+            <div class="wcard-body">
+                ${d.lastWrong && !d.fixed ? '<span class="wrong-tag">❌ 錯題</span>' : ''}
+                <div class="text-lg font-black break-words" style="${d.lastWrong && !d.fixed ? 'padding-right:3.2rem' : ''}">${esc(d.word)}</div>
+                <div class="text-sm truncate" style="color:var(--muted)">${esc(d.mean)}</div>
+                <div class="flex items-center justify-between mt-2"><span class="pips" title="熟練度">${[0, 1, 2].map(i => `<i class="${i < m ? 'on' : ''}"></i>`).join('')}</span>
+                    <span class="text-[10px] font-black" style="color:${dueIn <= 0 ? 'var(--purple-d)' : 'var(--muted)'}">${dueIn <= 0 ? '⏰ 該複習' : `${dueIn} 天後`}</span></div>
+            </div>
         </button>`; }).join('')}</div>`;
 }
 
@@ -2455,8 +2482,9 @@ function openWord(key) {
     const d = S.dex[key];
     if (!d) return;
     const r = regionMeta(d.region);
-    showModal(`<div class="card p-6 modal text-center">
-        <div class="text-xs font-black mb-1" style="color:${r.cd}">${r.emoji} ${r.name} · ${'★'.repeat(d.rarity)}</div>
+    showModal(`<div class="modal wframe r${d.rarity || 1} text-center" style="--rt:${r.t};--rcd:${r.cd};overflow-y:auto">
+        <div class="wcard-top" style="font-size:.8rem;padding:.45rem .9rem"><span>${r.emoji} ${esc(r.name)}</span><span>${'★'.repeat(d.rarity || 1)} ${['', '常見', '實用', '稀有'][d.rarity || 1]}</span></div>
+        <div class="p-6 pt-4">
         <div class="text-4xl font-black break-words">${esc(d.word)}</div>
         <div class="mt-1" style="color:var(--muted)">${esc(d.pos || '')} ${esc(d.ipa || '')}</div>
         <div class="flex justify-center gap-2 my-4">
@@ -2468,8 +2496,9 @@ function openWord(key) {
         ${d.example ? `<div class="mt-4 p-3 rounded-2xl text-left" style="background:var(--bg)">
             <div class="italic">${esc(d.example)}</div><div class="text-sm mt-1" style="color:var(--muted)">${esc(d.trans || '')}</div>
             <button class="btn white sm mt-2" onclick="speak(${JSON.stringify(d.example).replace(/"/g, '&quot;')})">🔊 聽例句</button></div>` : ''}
-        <div class="text-xs mt-4" style="color:var(--muted)">熟練度 ${'🟩'.repeat(mastery(d))}${'⬜'.repeat(3 - mastery(d))} · 答對 ${d.correct} 次 / 答錯 ${d.wrong} 次</div>
-        <button class="btn w-full mt-4" onclick="closeModal()">關閉</button>
+        <div class="flex items-center justify-center gap-2 text-xs mt-4" style="color:var(--muted)">熟練度 <span class="pips">${[0, 1, 2].map(i => `<i class="${i < mastery(d) ? 'on' : ''}"></i>`).join('')}</span> · 答對 ${d.correct} 次 / 答錯 ${d.wrong} 次</div>
+        <button class="btn w-full mt-4" onclick="closeModal()">收回卡冊</button>
+        </div>
     </div>`);
     speak(d.word);
 }
