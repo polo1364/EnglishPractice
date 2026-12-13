@@ -287,6 +287,21 @@
         .isle-say { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; background: #fff; border: 2px solid var(--line); border-radius: 12px;
             padding: .15rem .5rem; font-size: .72rem; font-weight: 900; white-space: nowrap; color: var(--ink, #24331f); }
 
+        /* ===== 結算：探險日誌 ===== */
+        .log { position: relative; background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(180,160,110,.16) 29px 30px), #fffaf0; border: 2px solid #eadcb8;
+            border-radius: 22px; padding: 1.2rem 1rem 1.3rem 1.65rem; box-shadow: 0 6px 0 #eadcb8; overflow: hidden; }
+        .log::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 13px; background: radial-gradient(circle, #fffaf0 3px, transparent 3.6px) 0 6px / 13px 22px, var(--lc); }
+        .log-tag { font-size: .72rem; font-weight: 900; color: var(--lcd); }
+        .stamp { position: absolute; top: 14px; right: 12px; width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--sc); color: var(--sc);
+            box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 5px var(--sc); background: color-mix(in srgb, var(--sc) 8%, transparent);
+            display: grid; place-items: center; text-align: center; font-weight: 900; transform: rotate(-14deg); animation: stampIn .5s cubic-bezier(.2,1.4,.4,1) .25s both; }
+        .stamp b { display: block; font-size: 1.15rem; line-height: 1.15; }
+        .stamp small { display: block; font-size: .62rem; letter-spacing: -1px; }
+        @keyframes stampIn { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } 60% { opacity: 1; } to { transform: rotate(-14deg) scale(1); } }
+        .loot { background: #fff; border: 2px dashed #e2d6b5; border-radius: 16px; padding: .6rem .3rem; text-align: center; animation: lootIn .45s cubic-bezier(.2,1.4,.4,1) both; }
+        .loot .e { font-size: 1.6rem; line-height: 1; }
+        @keyframes lootIn { from { transform: translateY(14px) scale(.8); opacity: 0; } }
+
         /* ===== 關卡：怪獸對戰頭、怪獸對話 ===== */
         .duel { display: flex; align-items: center; gap: .55rem; }
         .duel-me, .duel-foe-e { position: relative; display: flex; align-items: center; gap: .2rem; line-height: 1; }
@@ -4185,12 +4200,43 @@ function failRun() {
     playSound('fail');
     const retry = p.kind === 'boss' ? `startBoss('${p.region.id}')` : p.kind === 'stage' ? `retryStage()` : 'closePlay()';
     $('play-head').innerHTML = '';
-    $('play-body').innerHTML = `<div class="text-center pt-14 anim-in">
-        <div class="text-7xl">${p.kind === 'boss' ? p.region.boss : '😵‍💫'}</div>
-        <div class="text-3xl font-black mt-5">${p.kind === 'boss' ? `${esc(p.region.bossName)} 太強了…` : '單字逃走了…'}</div>
-        <p class="mt-2" style="color:var(--muted)">${esc(activeMon()?.name || '怪獸')}的體力用完了。別灰心，${p.kind === 'boss' ? '先去訓練場複習再來挑戰！' : '同一批單字再試一次吧！'}</p>
-    </div>`;
+    $('play-body').innerHTML = `<div class="pt-4">${logHTML(p, {
+        stamp: '撤退', stampC: '#9aa595', sad: true,
+        headline: p.kind === 'boss' ? `${p.region.bossName} 太強了…` : '單字逃走了…',
+        say: p.kind === 'boss' ? '呼…體力用完了，打不過牠…我們先去訓練場複習，再回來挑戰！' : '體力用完了…同一批單字再試一次，這次一定抓得到！'
+    })}</div>`;
     $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1" onclick="closePlay()">回地圖</button><button class="btn flex-[2]" onclick="${retry}">再挑戰一次</button></div>`;
+}
+
+// 結算／失敗畫面：探險日誌
+function logTitle(p) {
+    if (p.workshop) return { tag: '🧩 複合字工坊', title: '🔧 零件組裝', c: WORKSHOP.c, cd: WORKSHOP.cd };
+    if (p.kind === 'stage') {
+        const ri = REGIONS.findIndex(r => r.id === p.region.id);
+        const [e, n] = islePlaces(Math.max(0, ri))[p.idx] || ['🌿', ''];
+        return { tag: `${p.region.emoji} ${p.region.name}・第 ${p.idx + 1} 站`, title: `${e} ${n}`, c: p.region.c, cd: p.region.cd };
+    }
+    if (p.kind === 'boss') return { tag: `${p.region.emoji} ${p.region.name}・魔王巢穴`, title: `${p.region.boss} ${p.region.bossName}`, c: '#ef5a5a', cd: '#c43d3d' };
+    if (p.kind === 'grammar') return { tag: '🏯 文法道館', title: `${p.topic?.e || ''} ${p.topic?.label || ''}`, c: '#8e6cef', cd: '#6a4bc9' };
+    if (p.kind === 'fun') return { tag: '🎮 和怪獸玩', title: '快問快答', c: '#ff8a3d', cd: '#d4661c' };
+    return { tag: '📚 訓練場', title: '複習訓練', c: '#3b9ae1', cd: '#2675b5' };
+}
+function logHTML(p, { stamp, stampC, stars = null, headline, say, sad = false, loot = null, extra = '' }) {
+    const t = logTitle(p), m = activeMon();
+    const starRow = stars == null ? '' : `<small>${[1, 2, 3].map(i => `<span style="${i > stars ? 'filter:grayscale(1);opacity:.3' : ''}">⭐</span>`).join('')}</small>`;
+    return `<div class="log anim-in" style="--lc:${t.c};--lcd:${t.cd}">
+        <div class="stamp" style="--sc:${stampC}"><div>${starRow}<b>${stamp}</b></div></div>
+        <div class="log-tag" style="padding-right:6.2rem">📜 探險日誌・${esc(t.tag)}</div>
+        <div class="text-2xl font-black mt-1" style="padding-right:6.2rem">${esc(t.title)}</div>
+        <div class="text-sm font-black mt-1" style="padding-right:6.2rem;color:var(--muted)">${esc(headline)}</div>
+        ${m ? `<div class="say mt-5" style="margin-bottom:0">
+            <div class="say-mon" style="font-size:3.2rem${sad ? ';animation:none' : ''}"><span style="${emojiStyle(m)}">${formOf(m).e}</span>${sad ? '<span class="say-sweat">💦</span>' : ''}</div>
+            <div class="say-bubble text-sm font-bold" style="--sbg:${sad ? 'var(--red-t)' : `color-mix(in srgb, ${t.c} 14%, #fff)`};--sfg:var(--ink, #24331f)">${say}</div></div>` : ''}
+        ${loot ? `<div class="text-sm font-black mt-5 mb-2">🎒 戰利品</div>
+            <div class="grid grid-cols-3 gap-2">${loot.map((x, i) => `<div class="loot" style="animation-delay:${.4 + i * .12}s"><div class="e">${x.e}</div>
+                <div class="text-lg font-black mt-1" style="color:${x.c}">${x.v}</div><div class="text-xs" style="color:var(--muted)">${x.n}</div></div>`).join('')}</div>` : ''}
+        ${extra}
+    </div>`;
 }
 
 function retryStage() {
@@ -4203,7 +4249,7 @@ function finishRun() {
     const p = G.play;
     p.finished = true;
     markActive();
-    let coins = 0, xp = 0, food = 0, stars = 0, headline = '', extra = '';
+    let coins = 0, xp = 0, food = 0, stars = 0, headline = '', extra = '', say = '';
 
     if (p.kind === 'stage') {
         stars = p.mistakes === 0 ? 3 : p.mistakes <= 2 ? 2 : 1;
@@ -4231,7 +4277,8 @@ function finishRun() {
         cheer(5 + stars * 3);
         bumpQuest('caught', newCount);
         bumpQuest('stages'); bumpStat('stages'); if (stars === 3) bumpStat('perfect');
-        headline = stars === 3 ? '完美捕捉！' : '關卡完成！';
+        headline = stars === 3 ? '完美捕捉！' : '探索完成！';
+        say = stars === 3 ? `一題都沒錯，太強了！${newCount ? `我們抓到 ${newCount} 個新單字！` : ''}` : newCount ? `我們抓到 ${newCount} 個新單字！答錯的字我會幫你記著。` : '這裡的單字都抓過了，熟練度又提升了！';
         extra = `<div class="mt-5 text-left"><div class="text-sm font-black mb-2">📖 收進圖鑑（${newCount} 個新單字）</div>
             <div class="flex flex-wrap gap-2">${p.words.map(w => `<span class="pill" style="background:${p.region.t};color:${p.region.cd}">${esc(w.word)}</span>`).join('')}</div></div>
             ${ate ? `<div class="mt-3 p-3 rounded-2xl text-sm font-black" style="background:var(--orange-t);color:var(--orange-d)">😋 這是 ${esc(eater.name)} 愛吃的主題！牠吃掉了 ${ate} 個新單字，經驗 +${ate * 4}</div>` : ''}`;
@@ -4247,6 +4294,7 @@ function finishRun() {
         S.foods.cake = (S.foods.cake || 0) + 1;
         cheer(20);
         headline = `擊敗了 ${p.region.bossName}！`;
+        say = first ? `我們贏了！${esc(p.region.bossName)}被打跑了，這座島是我們的了！` : `又打贏一次！${esc(p.region.bossName)}已經不是對手了！`;
         const ni = REGIONS.findIndex(r => r.id === p.region.id) + 1;
         const gotEgg = first && addEgg();
         extra = (gotEgg ? `<div class="mt-5 p-3 rounded-2xl font-black flex items-center justify-center gap-2" style="background:var(--orange-t);color:var(--orange-d)"><span class="text-3xl wiggle">🥚</span>魔王掉落了一顆怪獸蛋！</div>` : first ? '<div class="mt-5 text-sm" style="color:var(--muted)">孵蛋器滿了，這次沒拿到蛋</div>' : '')
@@ -4257,11 +4305,13 @@ function finishRun() {
         const right = p.done;
         coins = 0; xp = right * 2; food = 0;
         headline = '訓練完成！';
+        say = p.mistakes ? '答錯的單字之後會再出現，多練幾次就記住了！' : '全部答對！這些單字已經很熟了！';
         extra = `<p class="mt-3 text-sm" style="color:var(--muted)">訓練時每答對一題就拿 🪙 2，並增加單字熟練度</p>`;
         stars = p.mistakes === 0 ? 3 : p.mistakes <= 2 ? 2 : 1;
     } else if (p.kind === 'grammar') {
         xp = p.done * 3;
         headline = `答對 ${p.done} / ${p.total} 題`;
+        say = p.done === p.total ? '全對！你是文法高手！' : '再挑戰幾次，就能拿到全對獎勵了！';
         stars = p.done === p.total ? 3 : p.done >= p.total - 1 ? 2 : 1;
         if (p.done === p.total) { coins += 10; bumpStat('grammarPerfect'); }
     } else if (p.kind === 'fun') {
@@ -4271,6 +4321,7 @@ function finishRun() {
         xp = p.done;
         stars = p.mistakes === 0 ? 3 : p.mistakes <= 2 ? 2 : 1;
         headline = `${m.name} 玩得好開心！`;
+        say = '好好玩！下次還要一起玩！';
         extra = `<p class="mt-3 text-sm" style="color:var(--muted)">😊 心情上升・💞 親密度上升</p>`;
     }
 
@@ -4281,21 +4332,19 @@ function finishRun() {
     burst();
 
     $('play-head').innerHTML = '';
-    $('play-body').innerHTML = `<div class="text-center pt-6 anim-in">
-        <div class="text-5xl tracking-wider">${[1, 2, 3].map(i => `<span class="star-in" style="animation-delay:${i * .18}s;${i > stars ? 'filter:grayscale(1);opacity:.25' : ''}">⭐</span>`).join('')}</div>
-        <div class="text-3xl font-black mt-4">${esc(headline)}</div>
-        <div class="my-4">${monsterHTML(90, false)}</div>
-        <div class="grid grid-cols-3 gap-2">
-            <div class="card p-3"><div class="text-xl font-black" style="color:#a67c00">+${coins + (p.kind === 'review' ? p.done * 2 : p.kind === 'grammar' ? p.done * 3 : p.kind === 'fun' ? p.done : 0)}</div><div class="text-xs" style="color:var(--muted)">🪙 金幣</div></div>
-            <div class="card p-3"><div class="text-xl font-black" style="color:var(--orange-d)">+${xpGain}</div><div class="text-xs" style="color:var(--muted)">⭐ 經驗</div></div>
-            ${p.kind === 'stage' ? `<div class="card p-3"><div class="text-xl font-black" style="color:var(--red)">+${food}</div><div class="text-xs" style="color:var(--muted)">🍎 蘋果</div></div>`
-                : `<div class="card p-3"><div class="text-xl font-black" style="color:var(--red)">${p.maxCombo}</div><div class="text-xs" style="color:var(--muted)">🔥 最高連擊</div></div>`}
-        </div>
-        ${extra}
-    </div>`;
+    const gotCoins = coins + (p.kind === 'review' ? p.done * 2 : p.kind === 'grammar' ? p.done * 3 : p.kind === 'fun' ? p.done : 0);
+    const loot = [
+        { e: '🪙', v: `+${gotCoins}`, n: '金幣', c: '#a67c00' },
+        { e: '✨', v: `+${xpGain}`, n: '經驗', c: 'var(--orange-d)' },
+        p.kind === 'stage' ? { e: '🍎', v: `+${food}`, n: '單字蘋果', c: 'var(--red)' } : { e: '🔥', v: p.maxCombo, n: '最高連擊', c: 'var(--red)' }
+    ];
+    $('play-body').innerHTML = `<div class="pt-4">${logHTML(p, {
+        stamp: p.kind === 'boss' ? '討伐' : stars === 3 ? '完美' : '通過', stampC: p.kind === 'boss' ? '#d94848' : stars === 3 ? '#d99a00' : logTitle(p).cd,
+        stars, headline, say: say || '做得好！', loot, extra
+    })}</div>`;
     const nextBtn = p.workshop ? `<button class="btn purple flex-[2]" onclick="startWorkshop()">🧩 再組一批</button>`
         : p.kind === 'stage' && p.idx < STAGES_PER_REGION - 1
-        ? `<button class="btn flex-[2]" style="--c:${p.region.c};--cd:${p.region.cd}" onclick="startStage('${p.region.id}', ${p.idx + 1})">下一關 →</button>`
+        ? `<button class="btn flex-[2]" style="--c:${p.region.c};--cd:${p.region.cd}" onclick="startStage('${p.region.id}', ${p.idx + 1})">🎒 下一站 →</button>`
         : p.kind === 'stage' ? `<button class="btn red flex-[2]" onclick="startBoss('${p.region.id}')">挑戰魔王 ${p.region.boss}</button>`
         : p.kind === 'review' ? `<button class="btn purple flex-[2]" onclick="startReview()">再訓練一輪</button>`
         : p.kind === 'fun' ? `<button class="btn blue flex-[2]" onclick="startFun()">再玩一次</button>` : '';
