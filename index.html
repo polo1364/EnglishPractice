@@ -230,9 +230,9 @@
         .move:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 3px; }
         .move:disabled { opacity: .45; cursor: not-allowed; }
 
-        .badge { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .55rem .2rem .45rem; border-radius: 16px; background: #f6f9f4; border: 2px solid var(--line); }
-        .badge.got { background: linear-gradient(180deg, #fffbea, #fff1c2); border-color: #f3d77b; box-shadow: 0 3px 0 #e8c75a; }
-        .badge .b-ico { font-size: 1.9rem; line-height: 1.1; }
+        .badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: .3rem .1rem; border: 0; background: none; }
+        .badge .b-ico { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; border: 2px dashed #d9cfb1; background: #fffaf0; }
+        .badge.got .b-ico { border: 3px solid #e0a800; background: radial-gradient(circle at 35% 30%, #fff, #fff1c2 70%); box-shadow: 0 3px 0 #c99500, inset 0 0 0 3px #fff6d6; }
         .badge .b-name { font-size: .65rem; font-weight: 900; text-align: center; line-height: 1.2; }
         .badge .b-bar { width: 80%; height: 4px; border-radius: 4px; background: #e3ebdf; overflow: hidden; margin-top: 2px; }
         .badge .b-bar i { display: block; height: 100%; background: var(--gold); }
@@ -356,6 +356,23 @@
         .dock .field:focus { border-color: #cfe0c6; background: #fff; }
         .score-stamp { display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--sc); color: var(--sc);
             font-weight: 900; font-size: 1rem; transform: rotate(-12deg); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--sc); background: color-mix(in srgb, var(--sc) 8%, #fff); }
+
+        /* ===== 我的：探險家護照 ===== */
+        .passport { border-radius: 22px; overflow: hidden; border: 2px solid #24563f; box-shadow: 0 6px 0 rgba(31,74,58,.25); }
+        .pp-cover { display: flex; align-items: center; gap: .75rem; padding: .85rem 1.1rem; color: #f6d77a; background: #2f6b4f;
+            background-image: radial-gradient(circle at 88% 30%, rgba(255,255,255,.1) 0 34px, transparent 35px), radial-gradient(circle at 88% 30%, transparent 40px, rgba(246,215,122,.25) 41px 42px, transparent 43px); }
+        .pp-crest { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f6d77a; display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0; }
+        .pp-title { font-weight: 900; letter-spacing: .28em; font-size: 1.05rem; }
+        .pp-sub { font-size: .75rem; font-weight: 900; color: #e9f3ea; opacity: .85; }
+        .pp-page { background: #fffaf0; background-image: repeating-linear-gradient(135deg, rgba(200,180,130,.08) 0 6px, transparent 6px 12px); padding: 1rem; }
+        .pp-photo { width: 76px; height: 88px; flex-shrink: 0; border-radius: 10px; background: #e9f3ea; border: 2px solid #d9cfb1; display: grid; place-items: center; font-size: 2.7rem; }
+        .pp-field small { display: block; font-size: .62rem; font-weight: 900; color: #a0906a; }
+        .pp-field b { display: block; font-size: 1.05rem; font-weight: 900; }
+        .pp-label { font-size: .68rem; font-weight: 900; color: #a0906a; border-top: 2px dashed #e6dbbd; padding-top: .7rem; margin-top: .8rem; margin-bottom: .45rem; }
+        .visas { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+        .visa { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; border: 2px dashed #d9cfb1; opacity: .45; }
+        .visa.ok { opacity: 1; border: 2px solid var(--vc); background: color-mix(in srgb, var(--vc) 14%, #fff); transform: rotate(var(--vr)); }
+        .visa.lock { opacity: .2; }
 
         /* ===== 結算：探險日誌 ===== */
         .log { position: relative; background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(180,160,110,.16) 29px 30px), #fffaf0; border: 2px solid #eadcb8;
@@ -2529,16 +2546,33 @@ function renderMe() {
     const acc = S.totals.answered ? Math.round(S.totals.correct / S.totals.answered * 100) : 0;
     const beaten = REGIONS.filter(r => S.progress[r.id]?.boss).length;
     const stars = Object.values(S.progress).reduce((a, p) => a + p.stars.reduce((x, y) => x + y, 0), 0);
+    const m = activeMon();
+    const fields = [['連續天數', `🔥 ${S.streak}`], ['收集單字', `📖 ${Object.keys(S.dex).length}`], ['獲得星星', `⭐ ${stars}`],
+        ['正確率', `🎯 ${acc}%`], ['擊敗魔王', `👑 ${beaten}/${REGIONS.length}`], ['怪獸夥伴', `🐾 ${S.mons.length} 隻`]];
     $('tab-me').innerHTML = `
-    <h2 class="text-2xl font-black mt-1 mb-3">⚙️ 我的</h2>
-    <div class="grid grid-cols-2 gap-3">
-        ${[['🔥', S.streak, '連續天數'], ['📖', Object.keys(S.dex).length, '收集單字'], ['⭐', stars, '獲得星星'], ['🎯', acc + '%', '正確率'], ['👑', `${beaten}/${REGIONS.length}`, '擊敗魔王'], ['🐾', `${S.mons.length} 隻`, `夥伴最高 Lv.${Math.max(...S.mons.map(x => levelInfo(x).lv), 1)}`]]
-            .map(([i, v, l]) => `<div class="card p-3 text-center"><div class="text-2xl">${i}</div><div class="text-xl font-black">${v}</div><div class="text-xs" style="color:var(--muted)">${l}</div></div>`).join('')}
+    <div class="passport mt-1">
+        <div class="pp-cover"><div class="pp-crest">🐾</div><div><div class="pp-title">LINGUAMON</div><div class="pp-sub">單字探險家護照</div></div></div>
+        <div class="pp-page">
+            <div class="flex gap-3 items-center">
+                <div class="pp-photo">${m ? `<span style="${emojiStyle(m)}">${formOf(m).e}</span>` : '🐾'}</div>
+                <div class="min-w-0">
+                    <div class="pp-field"><small>夥伴</small><b class="truncate">${m ? esc(m.name) : '—'}</b></div>
+                    <div class="pp-field mt-1"><small>等級</small><b>Lv.${m ? levelInfo(m).lv : 1} ${m ? esc(formOf(m).n) : ''}</b></div>
+                    ${S.title ? `<span class="pill text-[11px] mt-1" style="background:var(--purple-t);color:var(--purple-d)">🏷️ ${esc(S.title)}</span>` : ''}
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3">${fields.map(([l, v]) => `<div class="pp-field"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
+            <div class="pp-label">🛂 島嶼簽證（打倒魔王就蓋章）</div>
+            <div class="visas">${REGIONS.map((r, i) => {
+                const ok = S.progress[r.id]?.boss;
+                return `<span class="visa ${ok ? 'ok' : regionUnlocked(i) ? '' : 'lock'}" style="--vc:${r.c};--vr:${(i * 37) % 30 - 15}deg" title="${esc(r.name)}">${ok || regionUnlocked(i) ? r.emoji : '?'}</span>`;
+            }).join('')}</div>
+        </div>
     </div>
 
-    <div class="card p-4 mt-4">
+    <div class="log mt-4" style="--lc:#e0a800;--lcd:#8a6500">
         <div class="flex items-center justify-between mb-3">
-            <h3 class="font-black text-lg">🏅 成就徽章</h3>
+            <h3 class="font-black text-lg">🏅 紀念章收藏</h3>
             <span class="pill" style="background:#fff1c2;color:#8a6500">${Object.keys(S.ach).length} / ${ACHIEVEMENTS.length}</span>
         </div>
         <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">${ACHIEVEMENTS.map(a => {
@@ -2551,7 +2585,8 @@ function renderMe() {
             </button>`; }).join('')}</div>
     </div>
 
-    <div class="card p-4 mt-4 space-y-4">
+    <div class="log mt-4 space-y-4" style="--lc:#3b9ae1;--lcd:#2675b5">
+        <h3 class="font-black text-lg">🎒 冒險裝備設定</h3>
         <div>
             <label class="text-sm font-black block mb-1.5">📚 單字難度</label>
             <select class="field" onchange="S.level=this.value; G.prefetch={}; save(); toast('難度已變更，下一關開始生效', 'good')">
@@ -2589,7 +2624,7 @@ function renderMe() {
         </label>
     </div>
 
-    ${isStandalone() ? '' : `<div class="card p-4 mt-4" style="background:var(--blue-t);border-color:#b9d7f0">
+    ${isStandalone() ? '' : `<div class="note p-4 mt-5">
         <div class="flex items-center gap-3">
             <img src="icons/icon-192.png" alt="" class="w-12 h-12 rounded-xl">
             <div class="flex-1"><div class="text-sm font-black">📲 安裝到手機主畫面</div>
