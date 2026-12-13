@@ -163,6 +163,25 @@
 
         /* ===== 小遊戲 ===== */
         .arena { position: relative; overflow: hidden; border-radius: 22px; border: 3px solid #8b5e34; box-shadow: 0 4px 0 #5e3d1f; touch-action: none; user-select: none; -webkit-user-select: none; }
+        /* ===== 共用：紙張彈窗、緞帶獎狀、光芒 ===== */
+        .card.pmodal { background: #fffaf0; border-color: #eadcb8; }
+        .card.award { background: #fffaf0; border-color: #eadcb8; position: relative; }
+        .card.award::before { content: ''; position: absolute; inset: 8px; border: 2px dashed #ead49a; border-radius: 18px; pointer-events: none; }
+        .ribbon { --rb: #ef5a5a; position: relative; display: inline-block; background: var(--rb); color: #fff; font-weight: 900; font-size: .85rem; padding: .3rem 1.1rem; margin: 0 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+        .ribbon::before, .ribbon::after { content: ''; position: absolute; top: 5px; width: 14px; height: 100%; background: var(--rb); filter: brightness(.82); }
+        .ribbon::before { left: -14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 45% 50%); }
+        .ribbon::after { right: -14px; clip-path: polygon(0 0, 100% 0, 55% 50%, 100% 100%, 0 100%); }
+        .sunburst { position: relative; display: inline-grid; place-items: center; isolation: isolate; }
+        .sunburst::before { content: ''; position: absolute; inset: -30px; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(rgba(255,200,80,.38) 0 10deg, transparent 10deg 20deg);
+            -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%); mask: radial-gradient(circle, #000 35%, transparent 70%); animation: rays 16s linear infinite; }
+        @keyframes rays { to { transform: rotate(360deg); } }
+        .slip { background: #fff; border: 2px solid #eadcb8; border-radius: 14px; box-shadow: 0 3px 0 #eadcb8; }
+        .slip.ready { border-color: #ffb27a; background: #fff4e8; box-shadow: 0 3px 0 #ffd3b0; }
+        .paws span { display: inline-block; margin: 0 .25rem; opacity: .2; animation: paw 1.2s infinite; }
+        .paws span:nth-child(2) { animation-delay: .2s; }
+        .paws span:nth-child(3) { animation-delay: .4s; }
+        @keyframes paw { 30% { opacity: 1; transform: translateY(-4px); } }
+
         /* ===== 餵食：怪獸野餐 ===== */
         .picnic { border-radius: 16px; padding: .8rem; border: 2px solid #f2c4c4;
             background: repeating-linear-gradient(0deg, rgba(239,90,90,.2) 0 14px, transparent 14px 28px), repeating-linear-gradient(90deg, rgba(239,90,90,.2) 0 14px, #fff 14px 28px); }
@@ -503,8 +522,8 @@
         .field:focus { border-color: var(--blue); }
         select.field { cursor: pointer; }
 
-        .chip { flex-shrink: 0; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: .45rem .85rem; font-weight: 900; font-size: .85rem; white-space: nowrap; }
-        .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+        .chip { flex-shrink: 0; border: 2px dashed #e2d3ad; background: #fffaf0; color: #7a6a45; border-radius: 10px; padding: .4rem .8rem; font-weight: 900; font-size: .85rem; white-space: nowrap; }
+        .chip.active { background: #8b5e34; color: #fff; border: 2px solid #8b5e34; box-shadow: 0 3px 0 #5e3d1f; }
         .chip.locked { opacity: .5; }
         /* 家教模式：中英對照切換、跟讀結果上色 */
         #chat-tutor[data-fb="zh"] .te, #chat-tutor[data-fb="en"] .tz { display: none; }
@@ -531,7 +550,7 @@
         .kbd { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .3rem; border: 2px solid currentColor; border-radius: 6px; font-size: .7rem; opacity: .6; }
         .noscroll::-webkit-scrollbar { display: none; } .noscroll { scrollbar-width: none; }
         .timer > i { background: var(--orange); transition: width .1s linear; }
-        .toast { animation: slideUp .3s; }
+        .toast { animation: slideUp .3s; border: 2px solid rgba(139,94,52,.22) !important; border-radius: 14px !important; box-shadow: 0 4px 0 rgba(94,61,31,.16) !important; }
         .hidden { display: none !important; }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
     </style>
@@ -900,7 +919,7 @@ function openCollect() {
     const list = collectList();
     const row = c => {
         const v = Math.min(c.v(), c.goal), done = S.collect[c.id], ready = !done && v >= c.goal;
-        return `<div class="card p-3 flex items-center gap-3" style="${ready ? 'border-color:var(--orange);background:var(--orange-t)' : done ? 'opacity:.6' : ''}">
+        return `<div class="slip ${ready ? 'ready' : ''} p-3 flex items-center gap-3" style="${done ? 'opacity:.6' : ''}">
             <div class="text-3xl">${c.icon}</div>
             <div class="flex-1 min-w-0"><div class="font-black text-sm">${c.name}</div><div class="text-[11px]" style="color:var(--muted)">${c.desc}・${v}/${c.goal}</div>
                 <div class="text-[11px] font-black" style="color:var(--orange-d)">🎁 ${rewardText(c.r)}</div>
@@ -908,11 +927,11 @@ function openCollect() {
             ${done ? '<span class="pill" style="background:var(--green-t);color:var(--green-d)">✓ 已領</span>' : ready ? `<button class="btn sm orange" onclick="claimCollect('${c.id}')">領取</button>` : ''}
         </div>`; };
     const order = c => S.collect[c.id] ? 2 : c.v() >= c.goal ? 0 : 1;
-    showModal(`<div class="card p-5 modal">
-        <div class="flex items-center justify-between"><h3 class="text-xl font-black">🎁 收集獎勵</h3><span class="pill" style="background:var(--green-t);color:var(--green-d)">${list.filter(c => S.collect[c.id]).length}/${list.length}</span></div>
+    showModal(`<div class="card p-5 modal pmodal">
+        <div class="flex items-center justify-between"><span class="board-title text-lg">🎁 收集獎勵</span><span class="pill" style="background:var(--green-t);color:var(--green-d)">${list.filter(c => S.collect[c.id]).length}/${list.length}</span></div>
         ${S.titles.length ? `<div class="mt-3 p-3 rounded-2xl" style="background:var(--purple-t)"><div class="text-xs font-black mb-2" style="color:var(--purple-d)">🏷️ 稱號（點一下換上，會顯示在小屋）</div>
             <div class="flex flex-wrap gap-2">${['', ...S.titles].map(t => `<button class="pill" style="background:${S.title === t ? 'var(--purple)' : '#fff'};color:${S.title === t ? '#fff' : 'var(--purple-d)'};border:2px solid var(--purple)" onclick="setTitle('${t}')">${t || '不顯示'}</button>`).join('')}</div></div>` : ''}
-        <div class="space-y-2 mt-3">${[...list].sort((a, b) => order(a) - order(b)).map(row).join('')}</div>
+        <div class="space-y-3 mt-4">${[...list].sort((a, b) => order(a) - order(b)).map(row).join('')}</div>
         <button class="btn white w-full mt-4" onclick="closeModal(); render()">關閉</button>
     </div>`);
 }
@@ -953,10 +972,11 @@ function checkTips() {
     G.modalQueue.push(() => {
         G.tipQueued = false;
         playSound('pop');
-        showModal(`<div class="card p-6 modal text-center">
-            <div class="text-6xl">${t.icon}</div>
-            <div class="text-xl font-black mt-2">${t.title}</div>
-            <div class="text-left mt-3 space-y-1.5">${t.lines.map(l => `<div class="flex gap-2 text-sm"><span>•</span><span>${l}</span></div>`).join('')}</div>
+        showModal(`<div class="card p-6 modal text-center award">
+            <span class="ribbon" style="--rb:#3b9ae1">💡 探險小撇步</span>
+            <div class="mt-6"><span class="sunburst text-6xl">${t.icon}</span></div>
+            <div class="text-xl font-black mt-4">${t.title}</div>
+            <div class="note text-left mt-4 p-3 space-y-1.5">${t.lines.map(l => `<div class="flex gap-2 text-sm"><span>📌</span><span>${l}</span></div>`).join('')}</div>
             <div class="flex gap-2 mt-5"><button class="btn white flex-1" onclick="closeModal()">知道了</button>${t.act ? `<button class="btn flex-1" onclick="closeModal(); ${t.act[1]}">${t.act[0]}</button>` : ''}</div>
         </div>`);
     });
@@ -980,9 +1000,9 @@ function checkLegends() {
 function legendModal(L) {
     const sp = SPECIES.find(x => x.id === L.sp);
     playSound('win'); burst(); setTimeout(burst, 300);
-    showModal(`<div class="card p-7 modal text-center">
-        <div class="text-sm font-black" style="color:${sp.color}">🌟 傳說的蛋出現了！</div>
-        <div class="text-8xl my-5 wiggle" style="animation-iteration-count:infinite;${eggStyle(sp)}">🥚</div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span class="ribbon" style="--rb:${sp.color}">🌟 傳說的蛋出現了！</span>
+        <div class="my-8"><span class="sunburst"><span class="text-8xl wiggle" style="display:inline-block;animation-iteration-count:infinite;${eggStyle(sp)}">🥚</span></span></div>
         <div class="text-2xl font-black">${sp.type}・${sp.name}</div>
         <p class="mt-2 text-sm" style="color:var(--muted)">你達成了「${L.need}」，一顆散發光芒的蛋出現在牧場。<br>再答對 ${LEGEND_EGG_NEED} 題，牠就會孵化！</p>
         <button class="btn w-full mt-5" style="--c:${sp.color};--cd:${sp.color}" onclick="closeModal(); render()">太神奇了</button>
@@ -1680,9 +1700,9 @@ function ateModal(id) {
     const m = S.mons.find(x => x.id === id);
     if (!m) return;
     const keys = Object.keys(m.ate || {}).filter(k => S.dex[k]);
-    showModal(`<div class="card p-5 modal">
-        <h3 class="text-xl font-black">🍽️ ${esc(m.name)} 吃過的單字</h3>
-        <p class="text-xs mt-1 mb-3" style="color:var(--muted)">共 ${keys.length} 個・全能力 +${Math.round(favBonus(m) * 100)}%（每 ${FAV_STEP} 個 +1%，最多 +${Math.round(FAV_MAX * 100)}%）</p>
+    showModal(`<div class="card p-5 modal pmodal">
+        <span class="board-title text-lg">🍽️ ${esc(m.name)} 吃過的單字</span>
+        <p class="text-xs mt-3 mb-3" style="color:var(--muted)">共 ${keys.length} 個・全能力 +${Math.round(favBonus(m) * 100)}%（每 ${FAV_STEP} 個 +1%，最多 +${Math.round(FAV_MAX * 100)}%）</p>
         ${keys.length ? `<div class="flex flex-wrap gap-2">${keys.map(k => { const d = S.dex[k], r = regionMeta(d.region); return `<span class="pill" style="background:${r.t};color:${r.cd}">${esc(d.word)} <span style="opacity:.7">${esc(d.mean)}</span></span>`; }).join('')}</div>` : '<p class="text-sm" style="color:var(--muted)">還沒吃過。帶牠去愛吃的主題抓單字，或在「餵食」裡餵單字點心。</p>'}
         <button class="btn white w-full mt-4" onclick="openMon('${m.id}')">返回</button>
     </div>`);
@@ -1727,7 +1747,7 @@ function openTrips() {
     const place = TRIPS.find(t => t.id === G.tripPlace) || TRIPS[0];
     const going = S.trips.map(t => {
         const m = S.mons.find(x => x.id === t.mon), pl = TRIPS.find(x => x.id === t.place), left = tripLeft(t);
-        return `<div class="card p-3 flex items-center gap-3" style="${left <= 0 ? 'border-color:var(--orange);background:var(--orange-t)' : ''}">
+        return `<div class="slip ${left <= 0 ? 'ready' : ''} p-3 flex items-center gap-3">
             <div class="text-4xl" style="${emojiStyle(m)}">${formOf(m).e}</div>
             <div class="flex-1 min-w-0"><div class="font-black truncate">${esc(m.name)}</div><div class="text-xs" style="color:var(--muted)">${pl.e} ${pl.n}・${left <= 0 ? '回來了！' : `還要 ${fmtLeft(left)}`}</div></div>
             ${left <= 0 ? `<button class="btn sm orange" onclick="collectTrip('${m.id}')">領取</button>` : '<span class="text-2xl">🧭</span>'}
@@ -1735,13 +1755,13 @@ function openTrips() {
     const start = S.trips.length >= TRIP_MAX ? `<p class="text-sm text-center mt-3" style="color:var(--muted)">探險隊最多同時 ${TRIP_MAX} 隻，等牠們回來吧</p>`
         : !free.length ? `<p class="text-sm text-center mt-3" style="color:var(--muted)">${S.mons.length < 2 ? '只有一隻怪獸時要留下來當夥伴。孵出第二隻就能派牠去探險！' : '沒有其他有空的怪獸了'}</p>`
         : `<div class="text-sm font-black mt-4 mb-2">要去哪裡？</div>
-        <div class="grid grid-cols-3 gap-2">${TRIPS.map(t => `<button class="card p-2 text-center" style="${t.id === place.id ? 'border-color:var(--green);background:var(--green-t)' : ''}" onclick="G.tripPlace='${t.id}'; openTrips()">
+        <div class="grid grid-cols-3 gap-2">${TRIPS.map(t => `<button class="goods ${t.id === place.id ? 'on' : ''}" style="padding:.5rem .2rem" onclick="G.tripPlace='${t.id}'; openTrips()">
             <div class="text-3xl">${t.e}</div><div class="text-xs font-black mt-1">${t.n}</div><div class="text-[10px]" style="color:var(--muted)">${fmtLeft(t.min * 60000)}</div></button>`).join('')}</div>
-        <div class="text-xs mt-2 p-2 rounded-xl" style="background:#f3f6f1;color:var(--muted)">可能帶回：🪙 ${place.coins[0]}～${place.coins[1]}、食物 ×${place.food}、經驗 +${place.xp}、親密 +${place.aff}${place.shard ? `、💎 ${place.shard >= 1 ? `${Math.floor(place.shard)}～${Math.ceil(place.shard)}` : '有機會'}` : ''}。等級和覺醒星數越高，金幣越多</div>
+        <div class="note text-xs mt-3 p-2">🎒 可能帶回：🪙 ${place.coins[0]}～${place.coins[1]}、食物 ×${place.food}、經驗 +${place.xp}、親密 +${place.aff}${place.shard ? `、💎 ${place.shard >= 1 ? `${Math.floor(place.shard)}～${Math.ceil(place.shard)}` : '有機會'}` : ''}。等級和覺醒星數越高，金幣越多</div>
         <div class="text-sm font-black mt-3 mb-2">派誰去？</div>
         <div class="flex gap-2 overflow-x-auto noscroll pb-1">${free.map(m => `<button class="mini" onclick="sendTrip('${place.id}','${m.id}')"><div class="text-3xl" style="${emojiStyle(m)}">${formOf(m).e}</div><div class="text-xs font-black truncate">${esc(m.name)}</div><div class="text-[10px]" style="color:var(--muted)">Lv.${levelInfo(m).lv}</div></button>`).join('')}</div>`;
-    showModal(`<div class="card p-5 modal">
-        <div class="flex items-center justify-between mb-3"><h3 class="text-xl font-black">🧭 探險隊</h3><span class="pill" style="background:var(--green-t);color:var(--green-d)">${S.trips.length}/${TRIP_MAX} 出發中</span></div>
+    showModal(`<div class="card p-5 modal pmodal">
+        <div class="flex items-center justify-between mb-4"><span class="board-title text-lg">🧭 探險隊</span><span class="pill" style="background:var(--green-t);color:var(--green-d)">${S.trips.length}/${TRIP_MAX} 出發中</span></div>
         <div class="space-y-2">${going || '<p class="text-sm" style="color:var(--muted)">派牧場裡的怪獸出門探險，就算關掉 App 時間也會繼續走，回來會帶禮物給你。</p>'}</div>
         ${start}
         <button class="btn white w-full mt-4" onclick="closeModal(); render()">關閉</button>
@@ -1770,9 +1790,9 @@ function collectTrip(monId) {
     addAffection(pl.aff, m); cheer(10, m);
     playSound('win'); burst();
     save(); render();
-    showModal(`<div class="card p-7 modal text-center">
-        <div class="text-sm font-black" style="color:var(--green-d)">${pl.e} ${pl.n}</div>
-        <div class="my-3">${monsterHTML(100, false, m)}</div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span class="ribbon" style="--rb:#58b947">${pl.e} 從${pl.n}回來了</span>
+        <div class="my-5"><span class="sunburst">${monsterHTML(100, false, m)}</span></div>
         <div class="text-2xl font-black">${esc(m.name)} 回來了！</div>
         <p class="mt-1 text-sm" style="color:var(--muted)">「${pick(['我找到好多東西！', '外面好好玩，下次還要去', '我有想你喔', 'Look what I found!'])}」</p>
         <div class="flex flex-wrap justify-center gap-2 mt-4">
@@ -1835,12 +1855,12 @@ function openMon(id) {
     // 分頁上的橘點：有新型態可以切換、可以覺醒或有單字點心可餵
     const canSwitch = fi === 2 && BRANCHES.some(b => branchScore(m, b.id) >= 1 && branchOf(m) !== b.id && !S.forms[`${sp.id}_${b.id}`]);
     const canGrow = canAwaken(m) || (m.id === S.active && snacksLeft(m) > 0 && snackWords(m).length > 0);
-    showModal(`<div class="card p-5 modal text-center">
-        <div class="text-xs font-black" style="color:${sp.color}">${sp.type} · ${sp.name}${m.shiny ? ' · ✨ 閃光色' : ''}</div>
+    showModal(`<div class="card p-5 modal text-center pmodal">
+        <span class="ribbon" style="--rb:${sp.color}">${sp.type} · ${sp.name}${m.shiny ? ' · ✨ 閃光色' : ''}</span>
         <div class="py-4" style="background:${sp.tint};border-radius:20px;margin-top:8px">${monsterHTML(96, false, m)}</div>
         <button class="border-0 bg-transparent text-2xl font-black mt-3" onclick="renameMonster('${m.id}')">${esc(m.name)} <span class="text-sm" style="color:var(--muted)">✏️</span></button>
         <div class="text-sm" style="color:var(--muted)">Lv.${li.lv} ${formOf(m).n}${starsOf(m) ? ` <b style="color:var(--gold)">${starText(m)}</b>` : ''}</div>
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl mt-3" style="background:#e3ebdf">
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl mt-3" style="background:#eadcb8">
             ${[['info', '📋 資料', false], ['evo', '🧬 進化', canSwitch], ['grow', '🌱 成長', canGrow]].map(([k, l, dot]) => `<button class="py-1.5 rounded-xl font-black text-sm border-0" style="${tab === k ? 'background:#fff;box-shadow:0 2px 0 var(--line)' : 'background:transparent;color:var(--muted)'}" onclick="G.monTab='${k}'; openMon('${m.id}')">${l}${dot ? ' <span style="color:var(--orange)">●</span>' : ''}</button>`).join('')}
         </div>
         ${tab === 'info' ? `
@@ -1848,8 +1868,8 @@ function openMon(id) {
             <span class="pill" style="background:var(--purple-t);color:var(--purple-d)">${tr.icon} ${tr.name}：${tr.desc}</span>
             <span class="pill" style="background:var(--red-t);color:var(--red-d)">${'❤️'.repeat(hearts(m)) || '🤍'} 親密 ${m.affection}</span>
         </div>
-        <div class="grid grid-cols-4 gap-1 mt-3 text-center">${(st => [['❤️', 'HP', st.max], ['⚔️', '攻擊', st.atk], ['🛡️', '防禦', st.def], ['💨', '速度', st.spd]])(monBattleStats(m)).map(([e, n, v]) => `<div class="py-1.5 rounded-xl" style="background:#f3f6f1"><div class="text-[10px]" style="color:var(--muted)">${e} ${n}</div><div class="font-black">${v}</div></div>`).join('')}</div>
-        <div class="grid grid-cols-3 gap-1 mt-1 text-center">${SKILLS[sp.id].map((sk, i) => { const ok = li.lv >= SKILL_LV[i]; return `<div class="py-1.5 px-1 rounded-xl" style="background:${ok ? 'var(--blue-t)' : '#f3f6f1'}"><div class="text-xs font-black">${ok ? `${sk.e} ${sk.n}` : `🔒 Lv.${SKILL_LV[i]}`}</div><div class="text-[10px] leading-tight" style="color:var(--muted)">${ok ? skillDesc(sk) : '還沒學會'}</div></div>`; }).join('')}</div>
+        <div class="grid grid-cols-4 gap-1 mt-3 text-center">${(st => [['❤️', 'HP', st.max], ['⚔️', '攻擊', st.atk], ['🛡️', '防禦', st.def], ['💨', '速度', st.spd]])(monBattleStats(m)).map(([e, n, v]) => `<div class="py-1.5 rounded-xl" style="background:#fff;border:2px solid #eadcb8"><div class="text-[10px]" style="color:var(--muted)">${e} ${n}</div><div class="font-black">${v}</div></div>`).join('')}</div>
+        <div class="grid grid-cols-3 gap-1 mt-1 text-center">${SKILLS[sp.id].map((sk, i) => { const ok = li.lv >= SKILL_LV[i]; return `<div class="py-1.5 px-1 rounded-xl" style="background:${ok ? 'var(--blue-t)' : '#f1ece0'}"><div class="text-xs font-black">${ok ? `${sk.e} ${sk.n}` : `🔒 Lv.${SKILL_LV[i]}`}</div><div class="text-[10px] leading-tight" style="color:var(--muted)">${ok ? skillDesc(sk) : '還沒學會'}</div></div>`; }).join('')}</div>
         ` : ''}
         ${tab === 'evo' ? `
         <div class="flex items-end justify-center gap-3 mt-5">${sp.forms.map((f0, i) => { const f = i === 2 && fi === 2 ? formOf(m) : f0; return `
@@ -1862,7 +1882,7 @@ function openMon(id) {
             const f = branchForm(sp, b.id), ok = branchScore(m, b.id) >= 1, on = fi === 2 && branchOf(m) === b.id, can = fi === 2 && ok && !on;
             const known = on || S.forms[`${sp.id}_${b.id}`];
             const prog = b.id === 'guard' ? `親密 ${Math.min(m.affection, BRANCH_NEED.guard)}/${BRANCH_NEED.guard}` : b.id === 'battle' ? `競技場 ${Math.min(m.wins || 0, BRANCH_NEED.battle)}/${BRANCH_NEED.battle} 勝` : '預設路線';
-            return `<div ${can ? `onclick="setBranch('${m.id}','${b.id}')"` : ''} style="border:2px solid ${on ? sp.color : 'var(--line)'};background:${on ? sp.tint : '#fff'};border-radius:14px;padding:8px 2px;${can ? 'cursor:pointer' : ''}">
+            return `<div ${can ? `onclick="setBranch('${m.id}','${b.id}')"` : ''} style="border:2px solid ${on ? sp.color : '#eadcb8'};background:${on ? sp.tint : '#fff'};border-radius:14px;padding:8px 2px;${can ? 'cursor:pointer' : ''}">
                 <div class="text-4xl" style="${known ? emojiStyle(m) : 'filter:brightness(0);opacity:.2'}">${f.e}</div>
                 <div class="text-xs font-black mt-1">${b.icon} ${b.name}</div>
                 <div class="text-[10px]" style="color:var(--muted)">${known ? f.n : '???'}</div>
@@ -1919,8 +1939,8 @@ function hatchEgg(id) {
     const sp = SPECIES.find(s => s.id === egg.species);
     G.hatchTaps = 0;
     G.hatchGo = () => revealHatch();
-    showModal(`<div class="card p-7 modal text-center">
-        <div class="text-sm font-black" style="color:var(--orange-d)">蛋在晃動…</div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span class="ribbon" style="--rb:#ff8a3d">🥚 蛋在晃動…</span>
         <button id="hatch-egg" class="relative text-8xl my-6 border-0 bg-transparent p-0 wiggle" style="animation-iteration-count:infinite;${eggStyle(sp)}" onclick="crackEgg()">🥚<span id="crack" class="crack"></span></button>
         <div id="hatch-tip" class="text-xl font-black">點蛋 3 下幫牠破殼！</div>
     </div>`, { dismissable: false });
@@ -1937,9 +1957,9 @@ function hatchEgg(id) {
         if (isNew) S.seen.push(sp.id);
         save();
         playSound('levelup'); burst();
-        showModal(`<div class="card p-7 modal text-center">
-            <div class="text-sm font-black" style="color:${sp.color}">${isNew ? '🎉 發現新種族！' : '孵化成功！'}${m.shiny ? ' ✨ 閃光色！' : ''}</div>
-            <div class="py-5 my-3" style="background:${sp.tint};border-radius:20px">${monsterHTML(100, false, m)}</div>
+        showModal(`<div class="card p-7 modal text-center award">
+            <span class="ribbon" style="--rb:${sp.color}">${isNew ? '🎉 發現新種族！' : '🐣 孵化成功！'}${m.shiny ? ' ✨ 閃光色！' : ''}</span>
+            <div class="py-5 my-4" style="background:${sp.tint};border-radius:20px"><span class="sunburst">${monsterHTML(100, false, m)}</span></div>
             <div class="text-2xl font-black">${formOf(m).n}</div>
             <div class="text-sm mt-1" style="color:var(--muted)">${sp.type} · ${sp.name} · 個性 ${traitOf(m).icon} ${traitOf(m).name}</div>
             <div class="flex gap-2 mt-5"><button class="btn white flex-1" onclick="closeModal(); render()">好可愛</button><button class="btn flex-1" onclick="setActive('${m.id}')">帶牠冒險</button></div>
@@ -1966,9 +1986,9 @@ function crackEgg() {
 
 function giftModal(m) {
     playSound('levelup'); burst();
-    showModal(`<div class="card p-7 modal text-center">
-        <div class="text-sm font-black" style="color:var(--red-d)">💞 親密度滿分！</div>
-        <div class="text-7xl my-4">🧣</div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span class="ribbon" style="--rb:#e65c9c">💞 親密度滿分！</span>
+        <div class="my-7"><span class="sunburst text-7xl">🧣</span></div>
         <div class="text-2xl font-black">${esc(m.name)} 送你一條羈絆圍巾</div>
         <p class="mt-2 text-sm" style="color:var(--muted)">已放進裝扮商店，所有怪獸都能戴</p>
         <button class="btn red w-full mt-5" onclick="closeModal()">謝謝你 💕</button>
@@ -1976,9 +1996,9 @@ function giftModal(m) {
 }
 
 function starterModal() {
-    showModal(`<div class="card p-6 modal text-center">
-        <div class="text-sm font-black" style="color:var(--green-d)">歡迎來到單字怪獸！</div>
-        <div class="text-2xl font-black mt-1">選擇你的第一個夥伴</div>
+    showModal(`<div class="card p-6 modal text-center award">
+        <span class="ribbon" style="--rb:#58b947">🗺️ 歡迎來到單字怪獸！</span>
+        <div class="text-2xl font-black mt-4">選擇你的第一個夥伴</div>
         <p class="text-sm mt-1 mb-4" style="color:var(--muted)">之後打敗魔王或在商店買蛋，還能孵出更多種族</p>
         <div class="grid grid-cols-3 gap-2">${SPECIES.filter(s => s.starter).map(s => `
             <button class="card p-3" style="background:${s.tint};border-color:${s.color}55" onclick="pickStarter('${s.id}')">
@@ -2450,14 +2470,14 @@ function renderMap() {
     </div>
     ${map}
     ${p.boss && ri + 1 < REGIONS.length ? `<button class="btn w-full mb-3" style="--c:${REGIONS[ri + 1].c};--cd:${REGIONS[ri + 1].cd}" onclick="selectRegion('${REGIONS[ri + 1].id}', ${ri + 1})">前往下一區：${REGIONS[ri + 1].emoji} ${REGIONS[ri + 1].name} →</button>` : ''}
-    <button class="card p-4 mt-2 w-full text-left flex items-center gap-3" style="background:${WORKSHOP.t};border-color:${WORKSHOP.c}44" onclick="startWorkshop()">
-        <div class="text-4xl">🧩</div>
-        <div class="flex-1"><div class="font-black text-lg">複合字工坊</div><div class="text-xs" style="color:var(--muted)">把兩個單字拼成一個新字（tooth + brush = toothbrush）・已收集 ${regionWords(WORKSHOP.id).length} 個</div></div>
-        <span class="btn sm purple">開工</span>
+    <button class="booth w-full mt-3" style="--bc:${WORKSHOP.c}" onclick="startWorkshop()">
+        <div class="booth-sign"><span class="text-2xl">🧩</span><span>複合字工坊</span><span class="text-xs" style="margin-left:auto">🔧 開工 ›</span></div>
+        <div class="text-xs px-3 py-2" style="color:var(--muted)">把兩個單字拼成一個新字（tooth + brush = toothbrush）</div>
+        <div class="booth-stub" style="color:#8b5e34">🧩 已收集 ${regionWords(WORKSHOP.id).length} 個</div>
     </button>
-    <div class="card p-4 mt-3">
-        <div class="flex items-center gap-3 mb-3"><div class="text-3xl">🏯</div><div><div class="font-black text-lg">文法道館</div><div class="text-xs" style="color:var(--muted)">每次 5 題，答對拿金幣</div></div></div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${GRAMMAR_TOPICS.map((g, i) => `<button class="btn white sm" onclick="startGrammar(${i})">${g.e} ${g.label}</button>`).join('')}</div>
+    <div class="board mt-4">
+        <div class="flex items-center gap-2 mb-3 flex-wrap"><span class="board-title">🏯 文法道館</span><span class="text-xs font-black" style="color:#fff3dc">每次 5 題，答對拿金幣</span></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${GRAMMAR_TOPICS.map((g, i) => `<button class="qnote text-sm font-black border-0" onclick="startGrammar(${i})">${g.e} ${g.label}</button>`).join('')}</div>
     </div>`;
 
     // 先在背景準備下一關的單字，按下去就能直接開始
@@ -2723,8 +2743,9 @@ function showBadge(id) {
     if (!a) return;
     const got = S.ach[id];
     let v = 0; try { v = a.v(); } catch {}
-    showModal(`<div class="card p-6 modal text-center">
-        <div class="text-7xl ${got ? 'reveal' : ''}" style="${got ? '' : 'filter:grayscale(1);opacity:.35'}">${a.icon}</div>
+    showModal(`<div class="card p-6 modal text-center award">
+        <span class="ribbon" style="--rb:${got ? '#d99a00' : '#9aa595'}">🏅 ${got ? '成就徽章' : '還沒解鎖'}</span>
+        <div class="mt-7 mb-2"><span class="${got ? 'sunburst' : ''}"><span class="text-7xl ${got ? 'reveal' : ''}" style="display:inline-block;${got ? '' : 'filter:grayscale(1);opacity:.35'}">${a.icon}</span></span></div>
         <div class="text-2xl font-black mt-3">${a.name}</div>
         <p class="mt-1" style="color:var(--muted)">${a.desc}</p>
         ${got ? `<div class="pill mt-3" style="background:var(--green-t);color:var(--green-d)">✓ ${new Date(got).toLocaleDateString('zh-TW')} 解鎖</div>`
@@ -2762,8 +2783,9 @@ function importData(input) {
 function resetAll() {
     G.resetArmed = false;
     const lv = Math.max(1, ...S.mons.map(x => levelInfo(x).lv));
-    showModal(`<div class="card p-6 modal text-center">
-        <div class="text-6xl">🔄</div>
+    showModal(`<div class="card p-6 modal text-center award">
+        <span class="ribbon" style="--rb:#ef5a5a">⚠️ 重新開始</span>
+        <div class="text-6xl mt-5">🔄</div>
         <div class="text-xl font-black mt-2">要重新開始嗎？</div>
         <p class="text-sm mt-2" style="color:var(--muted)">所有進度會清空，回到選擇第一個夥伴的地方。</p>
         <div class="grid grid-cols-3 gap-2 mt-4">${[['🐾', `${S.mons.length} 隻`, `最高 Lv.${lv}`], ['📖', Object.keys(S.dex).length, '個單字'], ['🪙', S.coins, '金幣']].map(([i, v, l]) => `<div class="p-2 rounded-xl" style="background:var(--red-t)"><div class="text-xl">${i}</div><div class="font-black">${v}</div><div class="text-[10px]" style="color:var(--muted)">${l}</div></div>`).join('')}</div>
@@ -2842,9 +2864,9 @@ function runModalQueue() {
 
 function levelUpModal(m, lv) {
     playSound('levelup'); burst();
-    showModal(`<div class="card p-7 modal text-center">
-        <div class="text-sm font-black" style="color:var(--orange-d)">LEVEL UP!</div>
-        <div class="my-3">${monsterHTML(110, false, m)}</div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span class="ribbon" style="--rb:#ff8a3d">⬆️ LEVEL UP!</span>
+        <div class="my-5"><span class="sunburst">${monsterHTML(110, false, m)}</span></div>
         <div class="text-3xl font-black">升到 Lv.${lv}！</div>
         <p class="mt-1" style="color:var(--muted)">${esc(m.name)} 變得更強了${nextForm(m) ? `，Lv.${nextForm(m).lv} 會進化` : ''}</p>
         <button class="btn orange w-full mt-5" onclick="closeModal()">太棒了</button>
@@ -2853,9 +2875,9 @@ function levelUpModal(m, lv) {
 
 function skillModal(m, learned) {
     playSound('levelup'); burst();
-    showModal(`<div class="card p-7 modal text-center">
-        <div class="text-sm font-black" style="color:var(--blue-d)">NEW SKILL!</div>
-        <div class="my-3">${monsterHTML(96, false, m)}</div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span class="ribbon" style="--rb:#3b9ae1">✨ NEW SKILL!</span>
+        <div class="my-5"><span class="sunburst">${monsterHTML(96, false, m)}</span></div>
         <div class="text-2xl font-black">${esc(m.name)} 學會了新技能！</div>
         ${learned.map(sk => `<div class="mt-3 p-3 rounded-2xl text-left flex items-center gap-3" style="background:var(--blue-t)"><span class="text-3xl">${sk.e}</span><span><b>${sk.n}</b><span class="block text-xs" style="color:var(--muted)">${skillDesc(sk)}・每場 ${sk.pp} 次</span></span></div>`).join('')}
         <p class="mt-3 text-sm" style="color:var(--muted)">到競技場試試看！魔王戰連續答對 3 題也會自動發動</p>
@@ -2868,9 +2890,9 @@ function evolutionModal(m, fromIdx, toIdx, oldName = m.name) {
     const from = sp.forms[fromIdx], to = toIdx === 2 ? formOf(m) : sp.forms[toIdx], br = branchMeta(branchOf(m));
     if (!S.seen.includes(sp.id)) S.seen.push(sp.id);
     playSound('pop');
-    showModal(`<div class="card p-7 modal text-center">
-        <div id="evo-title" class="text-sm font-black" style="color:var(--purple-d)">咦？${esc(oldName)} 的樣子…</div>
-        <div class="my-6 text-8xl h-28 flex items-center justify-center"><span id="evo-mon" class="evo-flash" style="${emojiStyle(m)}">${from.e}</span></div>
+    showModal(`<div class="card p-7 modal text-center award">
+        <span id="evo-title" class="ribbon" style="--rb:#8e6cef">咦？${esc(oldName)} 的樣子…</span>
+        <div class="my-6 text-8xl h-28 flex items-center justify-center"><span class="sunburst"><span id="evo-mon" class="evo-flash" style="${emojiStyle(m)}">${from.e}</span></span></div>
         <div id="evo-body"><div class="text-xl font-black" style="color:var(--muted)">好像要發生什麼事了…</div></div>
     </div>`, { dismissable: false });
     setTimeout(() => {
@@ -2994,7 +3016,7 @@ function shopItem(id) {
 // API Key 設定
 // ============================================================
 function openKeyModal(firstRun = false) {
-    showModal(`<div class="card p-6 modal">
+    showModal(`<div class="card p-6 modal pmodal">
         <div class="text-center mb-4">
             <div class="text-5xl mb-2">🔑</div>
             <h3 class="text-xl font-black">${firstRun ? '歡迎來到單字怪獸！' : 'Claude API 設定'}</h3>
@@ -3075,17 +3097,18 @@ function playLoading(title, sub, emoji) {
     $('play-head').innerHTML = `<button class="btn white sm" onclick="closePlay()" aria-label="離開">✕</button>`;
     $('play-foot').innerHTML = '';
     $('play-body').innerHTML = `<div class="flex flex-col items-center justify-center text-center pt-20 anim-in">
-        <div class="text-7xl wiggle" style="animation-iteration-count:infinite">${emoji}</div>
-        <div class="text-xl font-black mt-6">${title}</div>
-        <div class="text-sm mt-1" style="color:var(--muted)">${sub}</div>
+        <span class="sunburst"><span class="text-7xl wiggle" style="display:inline-block;animation-iteration-count:infinite">${emoji}</span></span>
+        <div class="tsign" style="margin-top:2.2rem">${title}</div>
+        <div class="text-sm" style="color:var(--muted)">${sub}</div>
+        <div class="paws mt-4"><span>🐾</span><span>🐾</span><span>🐾</span></div>
     </div>`;
 }
 
 function playError(msg, retry) {
     $('play-body').innerHTML = `<div class="flex flex-col items-center text-center pt-16 anim-in">
         <div class="text-6xl">😵</div>
-        <div class="text-xl font-black mt-4">出了點狀況</div>
-        <p class="text-sm mt-2 max-w-xs" style="color:var(--muted)">${esc(msg)}</p>
+        <div class="tsign mt-5">出了點狀況</div>
+        <p class="note text-sm mt-2 p-3 max-w-xs text-left">📌 ${esc(msg)}</p>
     </div>`;
     $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1" onclick="closePlay()">返回</button><button class="btn flex-[2]" onclick="${retry}">再試一次</button></div>`;
 }
@@ -5119,14 +5142,14 @@ function openPronBook() {
     const P = pronBook(), weak = pronWeakList(), fixed = Object.values(P.words).filter(e => e.fixed).length;
     const sounds = Object.entries(P.sounds).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, ...sounds.map(x => x[1]));
-    showModal(`<div class="card p-5 modal text-left" style="max-height:85vh;overflow:auto">
-        <div class="text-xl font-black">📒 錯音本</div>
-        <div class="text-xs mt-1" style="color:var(--muted)">跟讀時沒唸清楚的字會記在這裡，連續唸對兩次就畢業。圖鑑裡有的字也會排進「錯題複習」。</div>
+    showModal(`<div class="card p-5 modal text-left pmodal" style="max-height:85vh;overflow:auto">
+        <span class="board-title text-lg">📒 錯音本</span>
+        <div class="text-xs mt-3" style="color:var(--muted)">跟讀時沒唸清楚的字會記在這裡，連續唸對兩次就畢業。圖鑑裡有的字也會排進「錯題複習」。</div>
         ${sounds.length ? `<div class="mt-4 text-sm font-black">你最常卡的音</div>${sounds.slice(0, 5).map(([t, c]) => `<div class="mt-2">
             <div class="flex items-center gap-2"><b class="w-16 shrink-0">${esc(t)}</b><div class="bar flex-1" style="height:8px"><i style="width:${c / max * 100}%;background:var(--red)"></i></div><span class="text-xs font-black">${c}</span></div>
             ${tutorBi(SOUND_TAGS[t] || SOUND_TAGS.其他, 'class="text-xs mt-1" style="color:var(--muted)"')}</div>`).join('')}` : ''}
         <div class="mt-4 text-sm font-black">要加強的字（${weak.length}）${fixed ? `<span class="text-xs font-bold" style="color:var(--green-d)">・已畢業 ${fixed} 個</span>` : ''}</div>
-        ${weak.length ? `<div class="mt-2 space-y-2">${weak.slice(0, 30).map(e => `<div class="flex items-center gap-2 p-2 rounded-xl" style="background:var(--bg)">
+        ${weak.length ? `<div class="mt-2 space-y-2">${weak.slice(0, 30).map(e => `<div class="slip flex items-center gap-2 p-2">
             <button class="border-0 bg-transparent p-0 font-black text-left flex-1 min-w-0" data-t="${esc(e.word)}" onclick="speak(this.dataset.t, .6)">🔊 ${esc(e.word)}
                 <span class="block text-[11px] font-bold" style="color:var(--muted)">錯 ${e.miss} 次${e.heard ? `・曾被聽成「${esc(e.heard)}」` : ''}</span></button>
             <button class="btn white sm shrink-0" data-t="${esc(e.word)}" onclick="tutorWord(this.dataset.t)">教我唸</button></div>`).join('')}</div>`
@@ -5138,10 +5161,10 @@ function openPronBook() {
 
 function openNotebook() {
     const notes = S.tutorNotes || [];
-    showModal(`<div class="card p-5 modal text-left" style="max-height:85vh;overflow:auto">
-        <div class="text-xl font-black">📓 家教筆記本</div>
-        <div class="text-xs mt-1" style="color:var(--muted)">上過的課都存在這裡（最多 80 課）。再問一樣的字或句子會直接從筆記本拿，不花 API。</div>
-        ${notes.length ? `<div class="mt-3 space-y-2">${notes.map(x => `<div class="flex items-center gap-2 p-2 rounded-xl" style="background:var(--bg)">
+    showModal(`<div class="card p-5 modal text-left pmodal" style="max-height:85vh;overflow:auto">
+        <span class="board-title text-lg">📓 家教筆記本</span>
+        <div class="text-xs mt-3" style="color:var(--muted)">上過的課都存在這裡（最多 80 課）。再問一樣的字或句子會直接從筆記本拿，不花 API。</div>
+        ${notes.length ? `<div class="mt-3 space-y-2">${notes.map(x => `<div class="slip flex items-center gap-2 p-2">
             <button class="border-0 bg-transparent p-0 text-left flex-1 min-w-0" data-id="${x.id}" onclick="notebookOpen(this.dataset.id)">
                 <span class="block font-black break-words">${esc(x.d?.target || '')}</span>
                 <span class="block text-xs" style="color:var(--muted)">${esc(x.d?.meaning || x.d?.chinese || '')}</span></button>
@@ -5265,9 +5288,10 @@ function headsetTip() {
     if (S.tutorHeadset) return Promise.resolve();
     return new Promise(res => {
         G.headsetRes = res;
-        showModal(`<div class="card p-6 modal text-center">
-            <div class="text-5xl">🎧</div>
-            <div class="text-xl font-black mt-2">建議戴耳機上課</div>
+        showModal(`<div class="card p-6 modal text-center award">
+            <span class="ribbon" style="--rb:#3b9ae1">🎒 上課前</span>
+            <div class="mt-6"><span class="sunburst text-5xl">🎧</span></div>
+            <div class="text-xl font-black mt-4">建議戴耳機上課</div>
             <p class="text-sm mt-2 text-left" style="color:var(--muted)">跟讀時家教唸完會<b>自動打開麥克風</b>。沒戴耳機的話，喇叭的聲音可能被麥克風收進去，被當成你唸的。</p>
             <p class="text-sm mt-2 text-left" style="color:var(--muted)">第一次使用時瀏覽器會問能不能用麥克風，請按「允許」。</p>
             <button class="btn w-full mt-4" onclick="headsetOk()">知道了，開始</button>
@@ -5580,12 +5604,12 @@ function renderPairs() {
     const q = P.list[P.i], done = P.picked != null;
     const btn = k => {
         const [w, m] = q[k], right = k === q.ans, mine = P.picked === k;
-        const st = !done ? 'background:#fff;border:2px solid var(--line)' : right ? 'background:var(--green-t);border:2px solid var(--green)' : mine ? 'background:var(--red-t);border:2px solid var(--red)' : 'background:#fff;border:2px solid var(--line);opacity:.6';
+        const st = !done ? 'background:#fff;border:2px solid #eadcb8;box-shadow:0 4px 0 #eadcb8' : right ? 'background:var(--green-t);border:2px solid var(--green);box-shadow:0 4px 0 #b9e0ad' : mine ? 'background:var(--red-t);border:2px solid var(--red);box-shadow:0 4px 0 #f3b6b6' : 'background:#fff;border:2px solid #eadcb8;opacity:.6';
         return `<button class="rounded-2xl p-4 flex-1 text-center" style="${st}" ${done ? `data-t="${esc(w)}" onclick="speak(this.dataset.t, .7)"` : `onclick="pairPick('${k}')"`}>
             <div class="text-2xl font-black">${esc(w)}</div><div class="text-sm" style="color:var(--muted)">${esc(m)}</div>${done ? '<div class="text-xs mt-1">🔊 再聽</div>' : ''}</button>`;
     };
-    showModal(`<div class="card p-5 modal text-center">
-        <div class="flex items-center justify-between"><span class="text-xs font-black" style="color:var(--blue-d)">🎧 聽辨 ${P.i + 1}/${P.list.length}・${esc(q.tag)}</span><span class="text-xs font-black">✅ ${P.score}</span></div>
+    showModal(`<div class="card p-5 modal text-center pmodal">
+        <div class="flex items-center justify-between"><span class="board-title text-xs">🎧 聽辨 ${P.i + 1}/${P.list.length}・${esc(q.tag)}</span><span class="text-xs font-black">✅ ${P.score}</span></div>
         <div class="text-lg font-black mt-3">${done ? (P.picked === q.ans ? '🎉 答對了！' : '😵 差一點！') : '聽到的是哪一個？'}</div>
         <div class="flex justify-center gap-2 mt-3"><button class="btn blue sm" onclick="speak(pairWord(G.pairs.list[G.pairs.i]), .8)">🔊 再聽一次</button><button class="btn white sm" onclick="speak(pairWord(G.pairs.list[G.pairs.i]), .5)">🐢 慢速</button></div>
         <div class="flex gap-2 mt-4">${btn('a')}${btn('b')}</div>
@@ -5633,9 +5657,10 @@ function pairsEnd() {
     S.coins += coins; cheer(3); bumpStat('pairs'); markActive(); save(); renderTutorTools();
     if (P.score >= P.list.length - 1) burst();
     playSound('win');
-    showModal(`<div class="card p-6 modal text-center">
-        <div class="text-5xl">🎧</div>
-        <div class="text-2xl font-black mt-2">答對 ${P.score}/${P.list.length}</div>
+    showModal(`<div class="card p-6 modal text-center award">
+        <span class="ribbon" style="--rb:#3b9ae1">🎧 聽辨結果</span>
+        <div class="mt-6"><span class="sunburst text-5xl">${P.score >= P.list.length - 1 ? '🏆' : '🎧'}</span></div>
+        <div class="text-2xl font-black mt-4">答對 ${P.score}/${P.list.length}</div>
         <div class="text-sm mt-1" style="color:var(--muted)">+${coins} 🪙・聽錯的音已記進錯音本</div>
         <div class="flex gap-2 mt-4"><button class="btn white flex-1" onclick="closeModal()">完成</button><button class="btn blue flex-[2]" onclick="startPairs()">再玩一次</button></div>
     </div>`);
