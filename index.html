@@ -230,18 +230,57 @@
         .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--green); transition: width .5s cubic-bezier(.3,1.3,.5,1); position: relative; }
         .bar > i::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.4); }
 
-        /* ===== 地圖節點 ===== */
-        .node { position: relative; width: 74px; height: 68px; border-radius: 50%; border: none; display: grid; place-items: center; font-size: 1.7rem; color: #fff;
-            background: var(--nc, var(--green)); box-shadow: 0 7px 0 var(--ncd, var(--green-d)); transition: transform .1s, box-shadow .1s; }
-        .node:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ncd, var(--green-d)); }
-        .node.locked { --nc: #d5ddd1; --ncd: #b7c2b2; color: #95a290; cursor: not-allowed; }
-        .node.boss { width: 92px; height: 84px; font-size: 2.4rem; }
-        .node.current::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 4px solid var(--nc, var(--green)); opacity: .35; animation: ring 1.6s ease-out infinite; }
-        @keyframes ring { from { transform: scale(.9); opacity: .5; } to { transform: scale(1.25); opacity: 0; } }
-        .node-stars { position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%); font-size: .8rem; white-space: nowrap; letter-spacing: -1px; }
-        .start-tag { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: #fff; border: 2px solid var(--line); color: var(--nc); border-radius: 12px; padding: .25rem .6rem; font-size: .8rem; font-weight: 900; white-space: nowrap; animation: float 1.6s ease-in-out infinite; }
-        .start-tag::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #fff; border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: translateX(-50%) rotate(45deg); }
-        @keyframes float { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+        /* ===== 探險島地圖 ===== */
+        .isle { position: relative; border-radius: 30px; overflow: hidden; background: #bfe6f5; border: 2px solid #9fd3e8;
+            background-image: radial-gradient(circle at 12% 8%, rgba(255,255,255,.55) 0 3px, transparent 4px), radial-gradient(circle at 80% 30%, rgba(255,255,255,.45) 0 2px, transparent 3px);
+            background-size: 46px 38px, 58px 52px; }
+        .isle-land { position: absolute; inset: 16px 12px; border-radius: 44% 56% 40% 60% / 7% 5% 8% 6%; background: var(--rt);
+            box-shadow: 0 0 0 9px #f4e5bd, 0 0 0 12px rgba(255,255,255,.6); }
+        .isle-land::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 2px 2px, rgba(36,51,31,.06) 1.5px, transparent 0) 0 0 / 18px 18px; }
+        .isle svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .isle-deco { position: absolute; transform: translate(-50%, -50%); font-size: 1.3rem; opacity: .75; pointer-events: none; }
+        .isle-paw { position: absolute; font-size: 1rem; opacity: .6; pointer-events: none; }
+        .spot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; z-index: 2; }
+        .spot-ico { position: relative; width: 64px; height: 64px; display: grid; place-items: center; font-size: 2.2rem; background: #fff; border-radius: 22px;
+            border: 3px solid var(--nc); box-shadow: 0 5px 0 var(--ncd); transition: transform .1s, box-shadow .1s; }
+        .spot:active .spot-ico { transform: translateY(4px); box-shadow: 0 1px 0 var(--ncd); }
+        .spot.done .spot-ico { background: color-mix(in srgb, var(--nc) 16%, #fff); }
+        .spot.locked .spot-ico { --nc: #cfd8ca; --ncd: #b3bfae; border-style: dashed; background: rgba(255,255,255,.55); }
+        .spot.locked .spot-ico > :not(.spot-lock) { filter: grayscale(1); opacity: .35; }
+        .spot.cur .spot-ico { animation: spotGlow 1.8s ease-in-out infinite; }
+        @keyframes spotGlow { 0%,100% { box-shadow: 0 5px 0 var(--ncd), 0 0 0 0 color-mix(in srgb, var(--nc) 45%, transparent); } 50% { box-shadow: 0 5px 0 var(--ncd), 0 0 0 10px color-mix(in srgb, var(--nc) 0%, transparent); } }
+        .spot.boss .spot-ico { width: 80px; height: 80px; font-size: 2.8rem; border-radius: 26px; background: #2f3238; --nc: #1d1f24; --ncd: #0e0f12; }
+        .spot.boss.done .spot-ico { background: #fff6d6; --nc: #e0a800; --ncd: #b08400; }
+        .spot-name { margin-top: 7px; background: #8b5e34; color: #fff; font-size: .72rem; font-weight: 900; padding: .12rem .55rem; border-radius: 7px; box-shadow: 0 2px 0 #5e3d1f; white-space: nowrap; }
+        .spot.boss .spot-name { background: #c43d3d; box-shadow: 0 2px 0 #8a2222; }
+        .spot-stars { position: absolute; top: -9px; right: -14px; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 0 .3rem; font-size: .6rem; white-space: nowrap; letter-spacing: -1px; line-height: 1.5; }
+        .spot-lock { position: absolute; bottom: -6px; right: -8px; font-size: 1rem; }
+        .isle-mon { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; text-align: center; }
+        .isle-mon .m { display: inline-block; font-size: 42px; line-height: 1; animation: bob 1.4s ease-in-out infinite; }
+        .isle-say { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; background: #fff; border: 2px solid var(--line); border-radius: 12px;
+            padding: .15rem .5rem; font-size: .72rem; font-weight: 900; white-space: nowrap; color: var(--ink, #24331f); }
+
+        /* ===== 關卡：怪獸對戰頭、怪獸對話 ===== */
+        .duel { display: flex; align-items: center; gap: .55rem; }
+        .duel-me, .duel-foe-e { position: relative; display: flex; align-items: center; gap: .2rem; line-height: 1; }
+        .duel-me .m { font-size: 1.9rem; }
+        .duel-foe-e { font-size: 2rem; }
+        .energy { display: flex; font-size: .85rem; }
+        .energy i { font-style: normal; transition: filter .3s, opacity .3s; }
+        .energy i.off { filter: grayscale(1); opacity: .22; }
+        .hp { height: 12px; border-radius: 7px; background: #e3ebdf; box-shadow: inset 0 0 0 2px rgba(36,51,31,.12); overflow: hidden; }
+        .hp > i { display: block; height: 100%; border-radius: 7px; transition: width .5s cubic-bezier(.3,1.3,.5,1);
+            background-image: repeating-linear-gradient(90deg, transparent 0 12px, rgba(255,255,255,.5) 12px 14px); }
+        .hit { animation: hitShake .45s; }
+        @keyframes hitShake { 20% { transform: translateX(-5px) rotate(-10deg); filter: brightness(1.8); } 40% { transform: translateX(5px) rotate(8deg); } 60% { transform: translateX(-3px); } }
+        .dmg { position: absolute; left: 50%; top: -6px; font-size: .8rem; font-weight: 900; color: var(--red); white-space: nowrap; pointer-events: none; animation: dmgUp .9s ease-out forwards; }
+        @keyframes dmgUp { from { opacity: 0; transform: translate(-50%, 6px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -28px); } }
+        .say { display: flex; align-items: flex-end; gap: .7rem; margin-bottom: .8rem; }
+        .say-mon { position: relative; flex-shrink: 0; font-size: 2.7rem; line-height: 1; animation: bob 1.3s ease-in-out infinite; }
+        .sheet.bad .say-mon { animation: shake .45s; }
+        .say-sweat { position: absolute; top: -4px; right: -12px; font-size: 1.05rem; }
+        .say-bubble { position: relative; flex: 1; min-width: 0; background: var(--sbg); border-radius: 18px 18px 18px 5px; padding: .6rem .85rem; color: var(--sfg); }
+        .say-bubble::before { content: ''; position: absolute; left: -7px; bottom: 0; border-right: 10px solid var(--sbg); border-top: 10px solid transparent; }
 
         /* ===== 底部導航 ===== */
         .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 2px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
@@ -252,10 +291,11 @@
 
         /* ===== 遊戲覆蓋層 ===== */
         .overlay { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
-        .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform .25s cubic-bezier(.2,.9,.3,1.1); }
+        .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom)); transform: translateY(120%); transition: transform .28s cubic-bezier(.2,.9,.3,1.15); }
         .sheet.show { transform: none; }
-        .sheet.good { background: #d7f2cf; }
-        .sheet.bad { background: #fbdcdc; }
+        #sheet-inner { background: #fff; border: 3px solid var(--sc, var(--line)); border-radius: 26px; padding: 1rem; box-shadow: 0 12px 32px rgba(30,45,25,.18); }
+        .sheet.good { --sc: #8fd37f; --sbg: var(--green-t); --sfg: var(--green-d); }
+        .sheet.bad { --sc: #f2a3a3; --sbg: var(--red-t); --sfg: var(--red-d); }
 
         .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(30, 45, 25, .45); display: flex; align-items: center; justify-content: center; padding: 1rem; animation: fade .2s; }
         .modal { width: 100%; max-width: 420px; max-height: 90dvh; overflow-y: auto; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
@@ -2151,33 +2191,48 @@ function renderMap() {
     const ri = REGIONS.findIndex(r => r.id === G.mapRegion);
     const r = REGIONS[ri];
     const p = prog(r.id);
-    const offsets = [0, 70, 95, 55, -20, 0];
     let currentIdx = p.stars.findIndex(s => s === 0);
     if (currentIdx === -1) currentIdx = p.boss ? -1 : STAGES_PER_REGION;
     const totalStars = p.stars.reduce((a, b) => a + b, 0);
-
-    const nodes = Array.from({ length: STAGES_PER_REGION }, (_, i) => {
-        const unlocked = stageUnlocked(r, i);
-        const stars = p.stars[i];
-        const isCur = i === currentIdx;
-        return `<div class="flex justify-center" style="transform:translateX(${offsets[i] - 35}px);margin-bottom:46px">
-            <button class="node ${unlocked ? '' : 'locked'} ${isCur ? 'current' : ''}" style="${unlocked ? `--nc:${r.c};--ncd:${r.cd}` : ''}"
-                onclick="${unlocked ? `startStage('${r.id}', ${i})` : `toast('先完成上一關才能解鎖 🔒')`}" aria-label="第 ${i + 1} 關">
-                ${isCur ? '<span class="start-tag">開始！</span>' : ''}
-                ${unlocked ? (stars ? '✓' : ['🌱', '🍃', '🌿', '🌳', '🔥'][i]) : '🔒'}
-                ${stars ? `<span class="node-stars">${'⭐'.repeat(stars)}${'<span style="filter:grayscale(1);opacity:.3">⭐</span>'.repeat(3 - stars)}</span>` : ''}
-            </button>
-        </div>`;
+    const places = islePlaces(ri);
+    const pts = ISLE_PTS;
+    const curve = pts.map(([x, y], i) => i ? `C ${pts[i - 1][0]} ${pts[i - 1][1] + 55} ${x} ${y - 55} ${x} ${y}` : `M ${x} ${y}`).join(' ');
+    // 走過的路留下腳印（從第 i 站走到第 i+1 站）
+    const paws = pts.slice(0, -1).map(([x0, y0], i) => {
+        if (!(i < STAGES_PER_REGION && p.stars[i] > 0)) return '';
+        const [x1, y1] = pts[i + 1];
+        return [.33, .5, .67].map(t => {
+            const x = x0 + (x1 - x0) * t + (t === .5 ? 0 : (x1 > x0 ? -3 : 3)), y = y0 + (y1 - y0) * t;
+            return `<span class="isle-paw" style="left:${x}%;top:${y}px;transform:translate(-50%,-50%) rotate(${x1 > x0 ? 150 : 210}deg)">🐾</span>`;
+        }).join('');
     }).join('');
-
-    const bossOpen = bossUnlocked(r);
-    const bossNode = `<div class="flex justify-center" style="transform:translateX(-35px)">
-        <button class="node boss ${bossOpen ? '' : 'locked'} ${currentIdx === STAGES_PER_REGION ? 'current' : ''}" style="${bossOpen ? `--nc:${p.boss ? r.c : '#4b5563'};--ncd:${p.boss ? r.cd : '#1f2937'}` : ''}"
-            onclick="${bossOpen ? `startBoss('${r.id}')` : `toast('打完前 5 關才能挑戰魔王 👀')`}" aria-label="魔王關">
-            ${currentIdx === STAGES_PER_REGION ? '<span class="start-tag" style="color:#ef4444">魔王！</span>' : ''}
-            ${bossOpen ? r.boss : '🔒'}
-            ${p.boss ? '<span class="node-stars">👑 已擊敗</span>' : ''}
-        </button>
+    const spots = pts.map(([x, y], i) => {
+        const boss = i === STAGES_PER_REGION;
+        const open = boss ? bossUnlocked(r) : stageUnlocked(r, i);
+        const stars = boss ? 0 : p.stars[i];
+        const done = boss ? p.boss : stars > 0;
+        const [e, name] = boss ? [r.boss, p.boss ? '👑 已征服' : '魔王巢穴'] : places[i];
+        return `<button class="spot ${boss ? 'boss' : ''} ${open ? '' : 'locked'} ${done ? 'done' : ''} ${i === currentIdx ? 'cur' : ''}" style="left:${x}%;top:${y}px;--nc:${r.c};--ncd:${r.cd}"
+            onclick="openSpot(${ri}, ${i})" aria-label="${boss ? '魔王巢穴' : `第 ${i + 1} 站 ${name}`}">
+            <span class="spot-ico"><span>${e}</span>${open ? '' : '<span class="spot-lock">🔒</span>'}
+                ${stars ? `<span class="spot-stars">${'⭐'.repeat(stars)}${'<span style="filter:grayscale(1);opacity:.3">⭐</span>'.repeat(3 - stars)}</span>` : ''}</span>
+            <span class="spot-name">${boss ? name : `${i + 1}・${name}`}</span>
+        </button>`;
+    }).join('');
+    const deco = ISLE_DECO.map(([x, y], i) => `<span class="isle-deco" style="left:${x}%;top:${y}px">${[r.emoji, '🌼', '🌿', '🍀', '🌷', '🍃'][i % 6]}</span>`).join('');
+    const m = activeMon();
+    const at = pts[currentIdx === -1 ? STAGES_PER_REGION : currentIdx];
+    const side = at[0] < 50 ? 1 : -1;
+    const mon = m ? `<div class="isle-mon" style="left:calc(${at[0]}% + ${side * 62}px);top:${at[1] + 18}px">
+        <span class="isle-say">${currentIdx === -1 ? '這座島征服了！' : currentIdx === STAGES_PER_REGION ? '魔王就在前面…' : '下一站去這裡！'}</span>
+        <span class="m" style="${emojiStyle(m)}">${formOf(m).e}</span></div>` : '';
+    const map = `<div class="isle mt-3" style="height:${ISLE_H}px;--rt:${r.t}">
+        <div class="isle-land"></div>
+        <svg viewBox="0 0 100 ${ISLE_H}" preserveAspectRatio="none" aria-hidden="true">
+            <path d="${curve}" fill="none" stroke="#f1e2b8" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <path d="${curve}" fill="none" stroke="${r.cd}" stroke-opacity=".35" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        ${deco}${paws}${spots}${mon}
     </div>`;
 
     $('tab-map').innerHTML = `
@@ -2191,7 +2246,7 @@ function renderMap() {
             <div class="text-right"><div class="font-black">⭐ ${totalStars}/${STAGES_PER_REGION * 3}</div><div class="text-xs" style="color:var(--muted)">📖 ${regionWords(r.id).length} 個</div></div>
         </div>
     </div>
-    <div class="relative pt-12 pb-6 mt-3 overflow-hidden trail" style="--rt:${r.t}">${nodes}${bossNode}</div>
+    ${map}
     ${p.boss && ri + 1 < REGIONS.length ? `<button class="btn w-full mb-3" style="--c:${REGIONS[ri + 1].c};--cd:${REGIONS[ri + 1].cd}" onclick="selectRegion('${REGIONS[ri + 1].id}', ${ri + 1})">前往下一區：${REGIONS[ri + 1].emoji} ${REGIONS[ri + 1].name} →</button>` : ''}
     <button class="card p-4 mt-2 w-full text-left flex items-center gap-3" style="background:${WORKSHOP.t};border-color:${WORKSHOP.c}44" onclick="startWorkshop()">
         <div class="text-4xl">🧩</div>
@@ -2205,6 +2260,39 @@ function renderMap() {
 
     // 先在背景準備下一關的單字，按下去就能直接開始
     if (apiKey && currentIdx >= 0 && currentIdx < STAGES_PER_REGION) fetchStageWords(r.id);
+}
+
+// 探險島：每區 5 個地點＋魔王巢穴（地點依區域輪替三種地形）
+const ISLE_PLACES = [
+    [['🚩', '起點營地'], ['🌲', '松林小徑'], ['🍄', '蘑菇圈'], ['🪨', '巨石陣'], ['⛰️', '山口']],
+    [['🏡', '小木屋'], ['🌸', '花田'], ['🌳', '老樹洞'], ['💧', '小瀑布'], ['🏔️', '雪峰']],
+    [['⛱️', '沙灘'], ['🐚', '貝殼灘'], ['🌴', '椰子林'], ['🏖️', '海灣'], ['🏛️', '古神殿']]
+];
+const ISLE_H = 740;
+const ISLE_PTS = [[30, 80], [70, 195], [32, 315], [68, 435], [32, 555], [60, 670]];
+const ISLE_DECO = [[84, 60], [12, 170], [88, 300], [10, 420], [87, 540], [13, 655], [92, 215], [92, 480]];
+function islePlaces(ri) { return ISLE_PLACES[ri % ISLE_PLACES.length]; }
+
+// 點地點：跳出探險卡，再出發
+function openSpot(ri, i) {
+    const r = REGIONS[ri], p = prog(r.id), boss = i === STAGES_PER_REGION;
+    if (boss ? !bossUnlocked(r) : !stageUnlocked(r, i)) return toast(boss ? '探索完前 5 站才能挑戰魔王 👀' : '先探索上一站才能前往 🔒');
+    const [e, name] = boss ? [r.boss, r.bossName] : islePlaces(ri)[i];
+    const stars = boss ? 0 : p.stars[i];
+    const c = boss ? '#ef4444' : r.c, cd = boss ? '#c43d3d' : r.cd;
+    const say = boss ? `${esc(r.bossName)}守在巢穴裡！用這座島抓到的單字攻擊牠，每題 15 秒。`
+        : stars ? `這裡探索過了（${'⭐'.repeat(stars)}）。再來一次可以刷新星星。`
+        : '草叢裡有野生單字在動！先認識牠們，再答對題目把牠們收進圖鑑。';
+    const m = activeMon();
+    showModal(`<div class="card modal p-6 text-center" style="border-color:${c}66">
+        <div class="text-xs font-black" style="color:${cd}">${r.emoji} ${esc(r.name)}・${boss ? '終點' : `第 ${i + 1} 站`}</div>
+        <div class="text-6xl my-3">${e}</div>
+        <div class="text-2xl font-black">${esc(name)}</div>
+        ${m ? `<div class="say mt-4 text-left" style="margin-bottom:0"><div class="say-mon" style="font-size:2.2rem"><span style="${emojiStyle(m)}">${formOf(m).e}</span></div>
+            <div class="say-bubble text-sm font-bold" style="--sbg:${boss ? 'var(--red-t)' : r.t};--sfg:var(--ink, #24331f)">${say}</div></div>` : `<p class="text-sm mt-2">${say}</p>`}
+        <div class="flex gap-2 mt-5"><button class="btn white flex-1" onclick="closeModal()">再想想</button>
+            <button class="btn flex-[2]" style="--c:${c};--cd:${cd}" onclick="closeModal(); ${boss ? `startBoss('${r.id}')` : `startStage('${r.id}', ${i})`}">${boss ? '⚔️ 挑戰魔王' : stars ? '🎒 再探索一次' : '🎒 出發探險'}</button></div>
+    </div>`);
 }
 
 function selectRegion(id, i) {
@@ -2847,7 +2935,7 @@ function startBoss(regionId) {
         <div class="text-8xl my-6 wiggle">${r.boss}</div>
         <div class="text-3xl font-black">${r.bossName}</div>
         <p class="mt-3" style="color:var(--muted)">用 ${r.name} 抓到的單字攻擊牠！<br>每題 15 秒，答錯或超時會扣血。</p>
-        <div class="flex justify-center gap-6 mt-6 text-sm"><div><div class="text-2xl">❤️×3</div>你的血量</div><div><div class="text-2xl">💥×${hp}</div>魔王血量</div></div>
+        <div class="flex justify-center gap-6 mt-6 text-sm"><div><div class="text-2xl">⚡×3</div>怪獸體力</div><div><div class="text-2xl">💥×${hp}</div>魔王血量</div></div>
     </div>`;
     $('play-foot').innerHTML = `<button class="btn red w-full text-lg" onclick="G.play.phase='quiz'; renderChallenge()">開戰！</button>`;
 }
@@ -3725,17 +3813,39 @@ function introNext() {
 }
 
 // ---------- 題目畫面 ----------
+function playFoe(p) {
+    if (p.kind === 'boss') return { e: p.region.boss, n: p.region.bossName, c: '#ef5a5a' };
+    if (p.kind === 'stage') return p.workshop ? { e: '🧩', n: '神祕零件', c: '#8e6cef' } : { e: '🌿', n: '野生單字', c: p.region.c };
+    if (p.kind === 'grammar') return { e: '🏯', n: `${p.topic?.label || ''} 道館`, c: '#8e6cef' };
+    if (p.kind === 'fun') return { e: '🎮', n: '快問快答', c: '#ff8a3d' };
+    return { e: '📚', n: '複習訓練', c: '#3b9ae1' };
+}
 function renderPlayHead() {
     const p = G.play;
-    const hearts = p.hearts === Infinity ? '' : `<span class="font-black text-lg whitespace-nowrap" style="color:var(--red)">${'❤️'.repeat(p.hearts)}${'🤍'.repeat(Math.max(0, 3 - p.hearts))}</span>`;
-    const pct = p.kind === 'boss' ? (p.bossHp / p.total * 100) : (p.done / p.total * 100);
-    const barColor = p.kind === 'boss' ? 'var(--red)' : (p.region?.c || 'var(--purple)');
+    const m = activeMon(), f = playFoe(p);
+    const hp = Math.max(0, Math.min(1, p.kind === 'boss' ? p.bossHp / p.total : 1 - p.done / p.total));
+    const energy = p.hearts === Infinity ? '' : `<span class="energy" title="怪獸體力">${[0, 1, 2].map(i => `<i class="${i < p.hearts ? '' : 'off'}">⚡</i>`).join('')}</span>`;
     $('play-head').innerHTML = `<button class="btn white sm" onclick="confirmQuit()" aria-label="離開">✕</button>
-        <div class="flex-1">
-            ${p.kind === 'boss' ? `<div class="flex items-center gap-2 text-xs font-black mb-1"><span class="text-xl">${p.region.boss}</span>${esc(p.region.bossName)}</div>` : ''}
-            <div class="bar"><i style="width:${pct}%;background:${barColor}"></i></div>
-        </div>
-        ${hearts}`;
+        <div class="duel flex-1 min-w-0">
+            <div class="duel-me" id="duel-me">${m ? `<span class="m" style="${emojiStyle(m)}">${formOf(m).e}</span>` : ''}${energy}</div>
+            <div class="flex-1 min-w-0">
+                <div class="flex justify-between items-center text-xs font-black mb-1" style="color:var(--muted)"><span class="truncate">${esc(f.n)}</span><span>HP</span></div>
+                <div class="hp"><i style="width:${hp * 100}%;background-color:${f.c}"></i></div>
+            </div>
+            <span class="duel-foe-e" id="duel-foe">${f.e}</span>
+        </div>`;
+}
+// 答對：對手被打中；答錯：自己的怪獸被反擊
+function duelFx(ok) {
+    const p = G.play;
+    const el = $(ok ? 'duel-foe' : 'duel-me');
+    if (!el) return;
+    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    const t = document.createElement('span');
+    t.className = 'dmg';
+    t.textContent = ok ? (p.kind === 'boss' ? '-1 HP' : '-1') : (p.hearts === Infinity ? '💦' : '-⚡');
+    el.appendChild(t);
+    setTimeout(() => t.remove(), 900);
 }
 
 function renderChallenge() {
@@ -3969,6 +4079,7 @@ function resolve(ok, given) {
     }
     save();
     renderPlayHead();
+    duelFx(ok);
 
     const praise = ['抓到了！', '太厲害了！', '完美！', '漂亮！', '答對了！'];
     const title = ok ? (p.kind === 'boss' ? '命中！魔王受到傷害' : pick(praise)) : (given === '' && c.type !== 'spell' ? '沒關係，記下來' : '差一點！');
@@ -3983,10 +4094,11 @@ function showSheet(ok, title, detail) {
     const sheet = $('sheet');
     sheet.className = `sheet show ${ok ? 'good' : 'bad'}`;
     const p = G.play;
-    $('sheet-inner').innerHTML = `<div class="flex items-start gap-3 mb-3">
-        <div class="text-4xl">${ok ? '🎉' : '💦'}</div>
-        <div class="flex-1 min-w-0" style="color:${ok ? 'var(--green-d)' : 'var(--red-d)'}">
-            <div class="text-xl font-black">${title}${ok && p.combo >= 3 ? ` 🔥×${p.combo}` : ''}</div>
+    const m = activeMon();
+    $('sheet-inner').innerHTML = `<div class="say">
+        <div class="say-mon">${m ? `<span style="${emojiStyle(m)}">${formOf(m).e}</span>` : (ok ? '🎉' : '😵')}${ok ? '' : '<span class="say-sweat">💦</span>'}</div>
+        <div class="say-bubble">
+            <div class="text-lg font-black">${title}${ok && p.combo >= 3 ? ` 🔥×${p.combo}` : ''}</div>
             <div class="text-sm mt-0.5 break-words">${detail}</div>
         </div>
     </div>
@@ -4044,7 +4156,7 @@ function failRun() {
     $('play-body').innerHTML = `<div class="text-center pt-14 anim-in">
         <div class="text-7xl">${p.kind === 'boss' ? p.region.boss : '😵‍💫'}</div>
         <div class="text-3xl font-black mt-5">${p.kind === 'boss' ? `${esc(p.region.bossName)} 太強了…` : '單字逃走了…'}</div>
-        <p class="mt-2" style="color:var(--muted)">愛心用完了。別灰心，${p.kind === 'boss' ? '先去訓練場複習再來挑戰！' : '同一批單字再試一次吧！'}</p>
+        <p class="mt-2" style="color:var(--muted)">${esc(activeMon()?.name || '怪獸')}的體力用完了。別灰心，${p.kind === 'boss' ? '先去訓練場複習再來挑戰！' : '同一批單字再試一次吧！'}</p>
     </div>`;
     $('play-foot').innerHTML = `<div class="flex gap-2"><button class="btn white flex-1" onclick="closePlay()">回地圖</button><button class="btn flex-[2]" onclick="${retry}">再挑戰一次</button></div>`;
 }
