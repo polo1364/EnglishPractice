@@ -1,6 +1,6 @@
 // 單字怪獸 LinguaMon - Service Worker
 // 讓 App 可以安裝到手機，並在沒有網路時也能開啟（訓練場、小遊戲、競技場不需要 API）
-const VERSION = 'linguamon-v31';
+const VERSION = 'linguamon-v32';
 const SHELL = [
     './',
     './index.html',
@@ -30,6 +30,7 @@ const SOUND = [
     ...['dragon', 'sea', 'cat', 'bird', 'bunny', 'bug', 'dino', 'ghost', 'fox', 'wolf'].flatMap(s => [0, 1, 2].map(i => `./voice/${s}_${i}.mp3`))
 ];
 const RUNTIME = `${VERSION}-runtime`;
+const META = 'linguamon-meta';   // 複習提醒用的小資料，換版本時不刪
 const NEVER_CACHE = ['api.anthropic.com'];
 
 self.addEventListener('install', event => {
@@ -39,7 +40,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys()
-            .then(keys => Promise.all(keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k))))
+            .then(keys => Promise.all(keys.filter(k => !k.startsWith(VERSION) && k !== META).map(k => caches.delete(k))))
             .then(() => self.clients.claim())
     );
 });
@@ -70,4 +71,24 @@ self.addEventListener('fetch', event => {
             return hit || net;
         }))
     );
+});
+
+// ---------- 複習提醒（支援 Periodic Background Sync 的已安裝 App）----------
+self.addEventListener('periodicsync', event => {
+    if (event.tag !== 'review') return;
+    event.waitUntil(caches.open(META).then(c => c.match('./__due')).then(r => r ? r.json() : null).then(info => {
+        if (!info || !info.remind || !info.n) return;
+        if (self.navigator.setAppBadge) self.navigator.setAppBadge(info.n).catch(() => {});
+        return self.registration.showNotification('單字怪獸 LinguaMon', {
+            body: `有 ${info.n} 個單字該複習了，你的怪獸在等你！`,
+            icon: './icons/icon-192.png', badge: './icons/favicon-64.png', tag: 'review', renotify: false
+        });
+    }).catch(() => {}));
+});
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+        const c = list.find(x => 'focus' in x);
+        return c ? c.focus() : self.clients.openWindow('./');
+    }));
 });
