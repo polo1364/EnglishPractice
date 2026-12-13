@@ -240,9 +240,37 @@
         .float-heart { position: absolute; bottom: 40%; font-size: 1.6rem; pointer-events: none; animation: floatUp 1.3s ease-out forwards; }
         @keyframes floatUp { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-110px) scale(1.2); opacity: 0; } }
         .deco { position: absolute; font-size: 1.6rem; opacity: .55; pointer-events: none; }
-        .act { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .6rem .2rem; border-radius: 16px; background: rgba(255,255,255,.85); border: 2px solid var(--line); border-bottom-width: 4px; font-size: .78rem; font-weight: 900; transition: transform .08s; }
-        .act:active { transform: translateY(2px); border-bottom-width: 2px; }
+        .act { --oc: #58b947; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .6rem .2rem; border-radius: 18px; background: #fff;
+            border: 2px solid color-mix(in srgb, var(--oc) 35%, #fff); box-shadow: 0 4px 0 color-mix(in srgb, var(--oc) 30%, #e3ebdf); font-size: .78rem; font-weight: 900; transition: transform .08s, box-shadow .08s; }
+        .act:nth-child(4n+2) { --oc: #3b9ae1; }
+        .act:nth-child(4n+3) { --oc: #ff8a3d; }
+        .act:nth-child(4n+4) { --oc: #e65c9c; }
+        .act:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--oc) 30%, #e3ebdf); }
         .act .i { font-size: 1.6rem; line-height: 1.1; }
+
+        /* ===== 首頁：怪獸小屋 ===== */
+        .nameplate { position: relative; background: #fffaf0; border: 2px dashed #e2d3ad; border-radius: 18px; }
+        .nameplate::before { content: ''; position: absolute; top: -8px; left: 50%; width: 52px; height: 14px; margin-left: -26px; background: rgba(255, 205, 110, .8); border-radius: 3px; transform: rotate(-4deg); }
+        .meter { height: 10px; border-radius: 6px; background: #ece4cf; overflow: hidden; }
+        .meter > i { display: block; height: 100%; border-radius: 6px; transition: width .5s cubic-bezier(.3,1.3,.5,1);
+            background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.5) 10px 12px); }
+        .go-ticket { position: relative; display: flex; align-items: center; gap: .85rem; width: 100%; padding: .8rem 1.1rem; border: 0; border-radius: 18px; text-align: left;
+            background: var(--c); color: #fff; box-shadow: 0 5px 0 var(--cd); transition: transform .08s, box-shadow .08s; }
+        .go-ticket::before { content: ''; position: absolute; inset: 5px; border: 2px dashed rgba(255,255,255,.5); border-radius: 14px; pointer-events: none; }
+        .go-ticket:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cd); }
+        .go-ticket .stub { font-size: 2rem; line-height: 1; padding-right: .85rem; border-right: 2px dashed rgba(255,255,255,.6); }
+        .note { position: relative; background: #fff6c7; border: 2px solid #f0e2a0; border-radius: 6px 18px 18px 18px; box-shadow: 0 4px 0 #f0e2a0; transform: rotate(-.6deg); }
+        .note-row { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; padding: .5rem .2rem; border: 0; background: none; border-top: 2px dashed #eedd99; }
+        .note-row:first-child { border-top: 0; }
+        .board { border-radius: 22px; padding: .9rem .8rem 1rem; background: #c99c62;
+            background-image: radial-gradient(circle at 3px 3px, rgba(120,80,30,.25) 1.4px, transparent 2px), radial-gradient(circle at 11px 9px, rgba(255,240,210,.2) 1.2px, transparent 2px);
+            background-size: 14px 14px, 17px 15px; box-shadow: inset 0 0 0 5px #a8773f, 0 5px 0 #8a6236; }
+        .board-title { display: inline-block; background: #8b5e34; color: #fff; font-weight: 900; padding: .2rem .8rem; border-radius: 8px; box-shadow: 0 2px 0 #5e3d1f; }
+        .qnote { position: relative; background: #fffaf0; border-radius: 12px; padding: .75rem .7rem .6rem; box-shadow: 0 3px 0 rgba(90,60,20,.25); }
+        .qnote:nth-child(odd) { transform: rotate(-.7deg); }
+        .qnote:nth-child(even) { transform: rotate(.6deg); }
+        .qnote::before { content: ''; position: absolute; top: -5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8f8f, #d93a3a); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+        .qnote.done { background: #f1f9ec; }
         .mini { flex-shrink: 0; width: 76px; text-align: center; padding: .5rem .2rem; border-radius: 16px; background: #fff; border: 2px solid var(--line); }
         .mini.on { border-color: var(--green); background: var(--green-t); }
         .mini.away { opacity: .6; border-style: dashed; }
@@ -2102,7 +2130,7 @@ function renderHomeStats() {
     if (!m || !el) return;
     const li = levelInfo(m), sat = satiety(m), md = mood(m);
     const nf = nextForm(m);
-    const bar = (icon, label, v, max, color) => `<div><div class="flex justify-between text-xs mb-1"><span>${icon} ${label}</span><span style="color:var(--muted)">${v}${max === 100 ? '%' : '/' + max}</span></div><div class="bar" style="height:11px"><i style="width:${Math.min(100, v / max * 100)}%;background:${color}"></i></div></div>`;
+    const bar = (icon, label, v, max, color) => `<div><div class="flex justify-between text-xs mb-1"><span>${icon} ${label}</span><span style="color:var(--muted)">${v}${max === 100 ? '%' : '/' + max}</span></div><div class="meter"><i style="width:${Math.min(100, v / max * 100)}%;background-color:${color}"></i></div></div>`;
     el.innerHTML = `
         <div class="text-center">
             ${S.title ? `<div><span class="pill text-[11px]" style="background:var(--purple-t);color:var(--purple-d)">🏷️ ${esc(S.title)}</span></div>` : ''}
@@ -2127,6 +2155,12 @@ function renderHome() {
     const bg = BGS.find(b => b.id === S.bg) || BGS[0];
     const caught = Object.keys(S.dex).length;
     const decoPos = [[6, 10], [84, 14], [10, 62], [86, 58]];
+    // 下一站要去哪（首頁車票用）
+    const nextStop = i => {
+        const rr = REGIONS[i], p = prog(rr.id), k = p.stars.findIndex(x => x === 0);
+        if (k >= 0) { const [e, n] = islePlaces(i)[k]; return `${rr.name}・${e} ${n}`; }
+        return p.boss ? `${rr.name}・自由探索` : `${rr.name}・${rr.boss} 魔王巢穴`;
+    };
 
     $('tab-home').innerHTML = `
     <div class="card p-5 mt-1 anim-in scene ${bg.dark ? 'dark' : ''}" style="--sky-a:${bg.a};--sky-b:${bg.b};--ground:${bg.g};--ground-d:${bg.gd}">
@@ -2138,19 +2172,23 @@ function renderHome() {
             ${(v => v && !isSleeping() ? `<button class="visitor" onclick="pokeVisitor()" aria-label="${esc(v.name)}"><span style="${emojiStyle(v)}">${formOf(v).e}</span></button>` : '')(visitorMon())}
         </div>
         <p class="text-[11px] text-center relative" style="color:var(--muted)">點牠互動・在牠身上來回滑動可以撫摸</p>
-        <div id="home-stats" class="relative rounded-2xl p-3 mt-2" style="background:rgba(255,255,255,.88)"></div>
+        <div id="home-stats" class="nameplate p-3 mt-3"></div>
         <div class="grid grid-cols-4 gap-2 mt-3 relative">
             <button class="act" onclick="openFood()"><span class="i">🍎</span>餵食</button>
             <button class="act" onclick="petMon()"><span class="i">🤚</span>摸摸</button>
             <button class="act" onclick="openGames()"><span class="i">🎾</span>玩耍</button>
             <button class="act" onclick="G.shopTab='wear'; openShop()"><span class="i">👕</span>換裝</button>
         </div>
-        <button class="btn w-full mt-4 text-lg relative" style="--c:${r.c};--cd:${r.cd}" onclick="goAdventure()">🎯 去抓單字</button>
+        <button class="go-ticket mt-4" style="--c:${r.c};--cd:${r.cd}" onclick="goAdventure()">
+            <span class="stub">${r.emoji}</span>
+            <span class="flex-1 min-w-0"><span class="block text-lg font-black">🎒 出發探險</span><span class="block text-xs font-bold truncate" style="opacity:.9">${esc(nextStop(ri))}</span></span>
+            <span class="text-2xl font-black">→</span>
+        </button>
     </div>
 
-    ${(list => list.length ? `<div class="card p-3 mt-4">
-        <div class="font-black text-sm mb-2">✅ 現在可以做什麼</div>
-        <div class="space-y-1.5">${list.map(t => `<button class="w-full flex items-center gap-2 text-left p-2 rounded-xl border-0" style="background:#f3f6f1" onclick="${t.act}"><span class="text-xl">${t.icon}</span><span class="flex-1 text-sm font-black">${esc(t.text)}</span><span style="color:var(--muted)">›</span></button>`).join('')}</div>
+    ${(list => list.length ? `<div class="note p-3 mt-5">
+        <div class="font-black text-sm mb-1">📌 ${esc(m.name)} 留給你的小紙條</div>
+        <div>${list.map(t => `<button class="note-row" onclick="${t.act}"><span class="text-xl">${t.icon}</span><span class="flex-1 text-sm font-black">${esc(t.text)}</span><span style="color:#b59a3c">›</span></button>`).join('')}</div>
     </div>` : '')(todoList())}
 
     <div class="card p-4 mt-4">
@@ -2185,22 +2223,22 @@ function renderHome() {
     })()}
 
     <div class="grid grid-cols-4 gap-2 mt-4">
-        <button class="card p-2.5 text-center" onclick="switchTab('dex')"><div class="text-2xl">📖</div><div class="text-sm font-black">${caught}</div><div class="text-[11px]" style="color:var(--muted)">圖鑑</div></button>
-        <button class="card p-2.5 text-center" onclick="startReview()"><div class="text-2xl">💪</div><div class="text-sm font-black">訓練</div><div class="text-[11px]" style="color:var(--muted)">不花錢</div></button>
-        <button class="card p-2.5 text-center" onclick="openArena()"><div class="text-2xl">⚔️</div><div class="text-sm font-black">競技場</div><div class="text-[11px]" style="color:var(--muted)">🏆 ${S.arena.trophies}</div></button>
-        <button class="card p-2.5 text-center" onclick="openShop()"><div class="text-2xl">🛍️</div><div class="text-sm font-black">商店</div><div class="text-[11px]" style="color:var(--muted)">🪙 ${S.coins}</div></button>
+        <button class="act" onclick="switchTab('dex')"><div class="text-2xl">📖</div><div class="text-sm font-black">${caught}</div><div class="text-[11px]" style="color:var(--muted)">圖鑑</div></button>
+        <button class="act" onclick="startReview()"><div class="text-2xl">💪</div><div class="text-sm font-black">訓練</div><div class="text-[11px]" style="color:var(--muted)">不花錢</div></button>
+        <button class="act" onclick="openArena()"><div class="text-2xl">⚔️</div><div class="text-sm font-black">競技場</div><div class="text-[11px]" style="color:var(--muted)">🏆 ${S.arena.trophies}</div></button>
+        <button class="act" onclick="openShop()"><div class="text-2xl">🛍️</div><div class="text-sm font-black">商店</div><div class="text-[11px]" style="color:var(--muted)">🪙 ${S.coins}</div></button>
     </div>
 
-    <div class="card p-4 mt-4">
-        <div class="flex items-center justify-between mb-3"><h3 class="font-black text-lg">📅 每日任務</h3><span class="text-xs" style="color:var(--muted)">每天 0 點重置</span></div>
+    <div class="board mt-5">
+        <div class="flex items-center justify-between mb-3"><span class="board-title">📜 今日任務告示板</span><span class="text-xs font-bold" style="color:#fff6e0">每天 0 點換新</span></div>
         <div class="space-y-3">${QUESTS.map(q => {
             const v = Math.min(S.daily[q.id] || 0, q.target);
             const done = v >= q.target, claimed = S.daily.claimed.includes(q.id);
-            return `<div class="flex items-center gap-3">
+            return `<div class="qnote ${claimed ? 'done' : ''} flex items-center gap-3">
                 <div class="text-2xl w-9 text-center">${q.icon}</div>
                 <div class="flex-1 min-w-0">
                     <div class="text-sm font-black">${q.text}</div>
-                    <div class="flex items-center gap-2 mt-1"><div class="bar flex-1" style="height:10px"><i style="width:${v / q.target * 100}%;background:var(--purple)"></i></div><span class="text-xs" style="color:var(--muted)">${v}/${q.target}</span></div>
+                    <div class="flex items-center gap-2 mt-1"><div class="meter flex-1"><i style="width:${v / q.target * 100}%;background-color:${done ? 'var(--green)' : '#d9822b'}"></i></div><span class="text-xs" style="color:var(--muted)">${v}/${q.target}</span></div>
                 </div>
                 ${claimed ? '<span class="text-sm" style="color:var(--muted)">已領取 ✓</span>'
                     : `<button class="btn sm ${done ? 'orange' : ''}" ${done ? '' : 'disabled'} onclick="claimQuest('${q.id}')">🪙 ${q.reward}</button>`}
