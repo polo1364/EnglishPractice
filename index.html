@@ -374,6 +374,21 @@
         .visa.ok { opacity: 1; border: 2px solid var(--vc); background: color-mix(in srgb, var(--vc) 14%, #fff); transform: rotate(var(--vr)); }
         .visa.lock { opacity: .2; }
 
+        /* ===== 商店：怪獸雜貨舖 ===== */
+        .shop { padding: 0; background: #fffaf0; border-color: #eadcb8; }
+        .awning { position: relative; height: 30px; background: repeating-linear-gradient(90deg, #ef5a5a 0 28px, #fff 28px 56px); border-radius: 20px 20px 0 0; }
+        .awning::after { content: ''; position: absolute; left: 0; right: 0; bottom: -13px; height: 14px;
+            background: radial-gradient(circle at 14px 0, #ef5a5a 13px, transparent 14px) 0 0 / 56px 14px repeat-x, radial-gradient(circle at 42px 0, #fff 13px, transparent 14px) 0 0 / 56px 14px repeat-x; }
+        .shop-tab { border: 2px dashed #e2d3ad; background: #fff; color: #7a6a45; border-radius: 10px; padding: .4rem 0; font-weight: 900; font-size: .72rem; text-align: center; white-space: nowrap; }
+        .shop-tab.on { background: #8b5e34; border: 2px solid #8b5e34; color: #fff; box-shadow: 0 3px 0 #5e3d1f; }
+        .goods { position: relative; background: #fff; border: 2px solid #eadcb8; border-radius: 16px; box-shadow: 0 4px 0 #eadcb8; text-align: center; padding: .85rem .4rem .6rem; transition: transform .08s, box-shadow .08s; }
+        .goods:active { transform: translateY(3px); box-shadow: 0 1px 0 #eadcb8; }
+        .goods.on { border-color: #8fd37f; background: #f1f9ec; box-shadow: 0 4px 0 #b9e0ad; }
+        .ptag { position: absolute; top: -9px; right: -5px; z-index: 1; background: #ffe39a; color: #7a5a00; font-size: .68rem; font-weight: 900; padding: .1rem .45rem .1rem .75rem;
+            border-radius: 4px 9px 9px 4px; transform: rotate(8deg); box-shadow: 0 2px 0 rgba(122,90,0,.2); white-space: nowrap; }
+        .ptag::before { content: ''; position: absolute; left: 4px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: #fffaf0; }
+        .ptag.in { top: 6px; right: 6px; }
+
         /* ===== 結算：探險日誌 ===== */
         .log { position: relative; background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(180,160,110,.16) 29px 30px), #fffaf0; border: 2px solid #eadcb8;
             border-radius: 22px; padding: 1.2rem 1rem 1.3rem 1.65rem; box-shadow: 0 6px 0 #eadcb8; overflow: hidden; }
@@ -2828,46 +2843,50 @@ function openShop() {
     const tabs = [['food', '🍰 食物'], ['wear', '🎩 裝扮'], ['bg', '🖼️ 背景'], ['furn', '🪴 擺設'], ['egg', '🥚 蛋']];
     const m = activeMon();
     let body = '';
+    const tag = (txt, cls = '') => `<span class="ptag ${cls}">${txt}</span>`;
     if (G.shopTab === 'food') {
-        body = `<div class="grid grid-cols-2 gap-2">${FOODS.filter(f => f.price).map(f => `
-            <button class="card p-3 text-center" onclick="buyFood('${f.id}')"><div class="text-4xl">${f.e}</div><div class="font-black text-sm mt-1">${f.name}</div>
-            <div class="text-xs" style="color:var(--muted)">飽足 +${f.food}・心情 +${f.mood}</div><div class="text-xs mt-1 font-black">擁有 ${S.foods[f.id] || 0} · 🪙 ${f.price}</div></button>`).join('')}
-            <div class="card p-3 text-center opacity-80"><div class="text-4xl">🍎</div><div class="font-black text-sm mt-1">單字蘋果</div><div class="text-xs" style="color:var(--muted)">冒險抓到新單字就會得到</div><div class="text-xs mt-1 font-black">擁有 ${S.foods.apple || 0}</div></div></div>`;
+        body = `<div class="grid grid-cols-2 gap-3">${FOODS.filter(f => f.price).map(f => `
+            <button class="goods" onclick="buyFood('${f.id}')">${tag(`🪙 ${f.price}`)}<div class="text-4xl">${f.e}</div><div class="font-black text-sm mt-1">${f.name}</div>
+            <div class="text-xs" style="color:var(--muted)">飽足 +${f.food}・心情 +${f.mood}</div><div class="text-xs mt-1 font-black" style="color:#8b5e34">背包裡有 ${S.foods[f.id] || 0} 個</div></button>`).join('')}
+            <div class="goods" style="opacity:.85">${tag('冒險掉落')}<div class="text-4xl">🍎</div><div class="font-black text-sm mt-1">單字蘋果</div><div class="text-xs" style="color:var(--muted)">冒險抓到新單字就會得到</div><div class="text-xs mt-1 font-black" style="color:#8b5e34">背包裡有 ${S.foods.apple || 0} 個</div></div></div>`;
     } else if (G.shopTab === 'wear') {
         body = `<div class="flex justify-center my-2">${monsterHTML(84, false)}</div>
-            <div class="grid grid-cols-3 gap-2">${SHOP.filter(it => !it.gift || S.owned.includes(it.id)).map(it => {
+            <div class="grid grid-cols-3 gap-3">${SHOP.filter(it => !it.gift || S.owned.includes(it.id)).map(it => {
                 const owned = S.owned.includes(it.id), worn = m[it.slot] === it.id;
-                return `<button class="card p-2 text-center" style="${worn ? 'border-color:var(--green);background:var(--green-t)' : ''}" onclick="shopItem('${it.id}')">
+                return `<button class="goods ${worn ? 'on' : ''}" onclick="shopItem('${it.id}')">${owned ? '' : tag(`🪙 ${it.price}`)}
                     <div class="text-3xl">${it.emoji}</div><div class="font-black text-xs mt-1">${it.name}</div>
-                    <div class="text-[11px] mt-0.5" style="color:${worn ? 'var(--green-d)' : 'var(--muted)'}">${worn ? '穿戴中' : owned ? '點擊穿戴' : `🪙 ${it.price}`}</div></button>`; }).join('')}</div>
-            <p class="text-xs mt-2 text-center" style="color:var(--muted)">裝扮是共用的，每隻怪獸可以各自搭配</p>`;
+                    <div class="text-[11px] mt-0.5" style="color:${worn ? 'var(--green-d)' : 'var(--muted)'}">${worn ? '✓ 穿戴中' : owned ? '點擊穿戴' : '點擊購買'}</div></button>`; }).join('')}</div>
+            <p class="text-xs mt-3 text-center" style="color:var(--muted)">裝扮是共用的，每隻怪獸可以各自搭配</p>`;
     } else if (G.shopTab === 'bg') {
-        body = `<div class="grid grid-cols-2 gap-2">${BGS.map(b => {
+        body = `<div class="grid grid-cols-2 gap-3">${BGS.map(b => {
             const owned = S.bgs.includes(b.id), on = S.bg === b.id;
-            return `<button class="card p-0 overflow-hidden text-center" style="${on ? 'border-color:var(--green)' : ''}" onclick="buyBg('${b.id}')">
+            return `<button class="goods ${on ? 'on' : ''}" style="padding:0;overflow:hidden" onclick="buyBg('${b.id}')">${owned ? '' : tag(`🪙 ${b.price}`, 'in')}
                 <div class="h-16 flex items-center justify-center gap-1 text-xl" style="background:linear-gradient(180deg, ${b.a}, ${b.b})">${b.deco.slice(0, 3).join('')}</div>
-                <div class="p-2"><div class="font-black text-sm">${b.name}</div><div class="text-xs" style="color:${on ? 'var(--green-d)' : 'var(--muted)'}">${on ? '使用中' : owned ? '點擊使用' : `🪙 ${b.price}`}</div></div></button>`; }).join('')}</div>`;
+                <div class="p-2"><div class="font-black text-sm">${b.name}</div><div class="text-xs" style="color:${on ? 'var(--green-d)' : 'var(--muted)'}">${on ? '✓ 使用中' : owned ? '點擊使用' : '點擊購買'}</div></div></button>`; }).join('')}</div>`;
     } else if (G.shopTab === 'furn') {
-        body = `<div class="grid grid-cols-4 gap-2">${FURN.map(f => {
+        body = `<div class="grid grid-cols-4 gap-2" style="row-gap:.9rem">${FURN.map(f => {
             const owned = S.furn.includes(f.id), on = S.placed.includes(f.id);
-            return `<button class="card p-2 text-center" style="${on ? 'border-color:var(--green);background:var(--green-t)' : ''}" onclick="furnItem('${f.id}')">
+            return `<button class="goods ${on ? 'on' : ''}" style="padding:.75rem .2rem .5rem" onclick="furnItem('${f.id}')">${owned ? '' : tag(f.reward ? '🎁' : `🪙${f.price}`)}
                 <div class="text-3xl">${f.e}</div><div class="font-black text-[11px] mt-1">${f.name}</div>
-                <div class="text-[10px] mt-0.5" style="color:${on ? 'var(--green-d)' : 'var(--muted)'}">${on ? '擺放中' : owned ? '點擊擺放' : f.reward ? '🎁 收集獎勵' : `🪙 ${f.price}`}</div></button>`; }).join('')}</div>
-            <p class="text-xs mt-2 text-center" style="color:var(--muted)">小屋最多擺 ${FURN_MAX} 件（目前 ${S.placed.length} 件），每擺一件怪獸的心情下降慢 5%</p>`;
+                <div class="text-[10px] mt-0.5" style="color:${on ? 'var(--green-d)' : 'var(--muted)'}">${on ? '✓ 擺放中' : owned ? '點擊擺放' : f.reward ? '收集獎勵' : '點擊購買'}</div></button>`; }).join('')}</div>
+            <p class="text-xs mt-3 text-center" style="color:var(--muted)">小屋最多擺 ${FURN_MAX} 件（目前 ${S.placed.length} 件），每擺一件怪獸的心情下降慢 5%</p>`;
     } else {
-        body = `<div class="text-center p-4 rounded-2xl" style="background:var(--orange-t)">
+        body = `<div class="goods" style="background:var(--orange-t);border-color:#f7c99a;box-shadow:0 4px 0 #f7c99a;padding:1rem">${tag(`🪙 ${EGG_PRICE}`)}
             <div class="text-6xl wiggle" style="animation-iteration-count:infinite">🥚</div>
             <div class="font-black text-lg mt-2">神秘怪獸蛋</div>
             <p class="text-xs mt-1" style="color:var(--muted)">優先孵出你還沒有的種族，還有機會出現稀有的星際幽靈族或閃光色！<br>答對 ${EGG_NEED} 題就會孵化。孵蛋器最多放 ${MAX_EGGS} 顆。</p>
             <button class="btn orange mt-3" onclick="buyEgg()">🪙 ${EGG_PRICE} 購買（孵蛋器 ${eggSlots()}/${MAX_EGGS}）</button>
         </div>
-        <div class="grid grid-cols-5 gap-1 mt-3">${SPECIES.map(s => { const known = S.seen.includes(s.id) || S.mons.some(x => x.species === s.id); return `<div class="text-center"><div class="text-2xl" style="${known ? '' : 'filter:brightness(0);opacity:.2'}">${s.forms[0].e}</div><div class="text-[10px]" style="color:var(--muted)">${known ? s.name : '???'}</div></div>`; }).join('')}</div>`;
+        <div class="grid grid-cols-5 gap-1 mt-4">${SPECIES.map(s => { const known = S.seen.includes(s.id) || S.mons.some(x => x.species === s.id); return `<div class="mslot ${known ? 'ok' : ''} text-center"><div class="text-2xl" style="${known ? '' : 'filter:brightness(0);opacity:.2'}">${s.forms[0].e}</div><div class="text-[10px]" style="color:var(--muted)">${known ? s.name : '???'}</div></div>`; }).join('')}</div>`;
     }
-    showModal(`<div class="card p-5 modal">
-        <div class="flex items-center justify-between mb-3"><h3 class="text-xl font-black">🛍️ 商店</h3><span class="pill" style="background:#fff6d6;color:#a67c00">🪙 ${S.coins}</span></div>
-        <div class="grid grid-cols-5 gap-1 mb-3">${tabs.map(([k, l]) => `<button class="chip !px-0 text-center text-xs ${G.shopTab === k ? 'active' : ''}" onclick="G.shopTab='${k}'; openShop()">${l}</button>`).join('')}</div>
+    showModal(`<div class="card modal shop">
+        <div class="awning"></div>
+        <div class="p-4 pt-6">
+        <div class="flex items-center justify-between mb-3"><span class="board-title text-lg">🏪 怪獸雜貨舖</span><span class="pill" style="background:#fff6d6;color:#a67c00;border:2px solid #f3d77b">👛 🪙 ${S.coins}</span></div>
+        <div class="grid grid-cols-5 gap-1 mb-4">${tabs.map(([k, l]) => `<button class="shop-tab ${G.shopTab === k ? 'on' : ''}" onclick="G.shopTab='${k}'; openShop()">${l}</button>`).join('')}</div>
         ${body}
-        <button class="btn white w-full mt-4" onclick="closeModal(); render()">關閉</button>
+        <button class="btn white w-full mt-5" onclick="closeModal(); render()">離開商店</button>
+        </div>
     </div>`);
 }
 
