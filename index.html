@@ -163,6 +163,20 @@
 
         /* ===== 小遊戲 ===== */
         .arena { position: relative; overflow: hidden; border-radius: 22px; border: 3px solid #8b5e34; box-shadow: 0 4px 0 #5e3d1f; touch-action: none; user-select: none; -webkit-user-select: none; }
+        /* ===== 餵食：怪獸野餐 ===== */
+        .picnic { border-radius: 16px; padding: .8rem; border: 2px solid #f2c4c4;
+            background: repeating-linear-gradient(0deg, rgba(239,90,90,.2) 0 14px, transparent 14px 28px), repeating-linear-gradient(90deg, rgba(239,90,90,.2) 0 14px, #fff 14px 28px); }
+        .dish { position: relative; background: #fffaf0; border: 2px solid #eadcb8; border-radius: 16px; box-shadow: 0 4px 0 #eadcb8; text-align: center; padding: .6rem .4rem .55rem; transition: transform .08s, box-shadow .08s; }
+        .dish:active { transform: translateY(3px); box-shadow: 0 1px 0 #eadcb8; }
+        .dish.empty { opacity: .55; filter: grayscale(.5); }
+        .plate { width: 62px; height: 62px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 2.1rem; background: #fff;
+            box-shadow: inset 0 0 0 5px #f1ece0, inset 0 0 0 7px #fff, 0 2px 0 #e2d8c2; }
+        .dish .cnt { position: absolute; top: 6px; right: 6px; background: #ef5a5a; color: #fff; font-size: .7rem; font-weight: 900; border-radius: 999px; padding: 0 .45rem; min-width: 1.4rem; }
+        .dish.empty .cnt { background: #b9b2a2; }
+        .chalk { background: #2f4a3a; color: #eef3e8; border: 5px solid #8b5e34; border-radius: 14px; padding: .8rem .9rem; box-shadow: inset 0 0 22px rgba(0,0,0,.35), 0 4px 0 #5e3d1f; }
+        .chalk-w { border: 2px dashed rgba(255,255,255,.75); color: #fff; background: transparent; border-radius: 10px; padding: .2rem .65rem; font-weight: 900; font-size: .85rem; }
+        .chalk-w:active { background: rgba(255,255,255,.15); }
+
         /* ===== 小遊戲：怪獸遊樂園 ===== */
         .marquee { position: relative; display: inline-block; background: #5e3d1f; color: #fff; border-radius: 18px; padding: .9rem 1.6rem; box-shadow: 0 5px 0 #3e2812; font-weight: 900; }
         .marquee::before { content: ''; position: absolute; inset: 5px; border: 4px dotted #ffd86b; border-radius: 13px; animation: bulbs 1.1s steps(2) infinite; pointer-events: none; }
@@ -1601,23 +1615,26 @@ function feedItem(id) {
 
 function openFood() {
     const m = activeMon();
-    showModal(`<div class="card p-5 modal">
-        <div class="flex items-center justify-between mb-1"><h3 class="text-xl font-black">🍽️ 餵 ${esc(m.name)} 吃東西</h3><span class="text-sm" style="color:var(--muted)">🍖 ${satiety(m)}%</span></div>
-        <p class="text-xs mb-3" style="color:var(--muted)">${m.trait === 'glutton' ? '🍽️ 貪吃：食物效果 +50%！' : '食物會補飽足和心情，還能增加親密度'}</p>
-        <div class="grid grid-cols-2 gap-2">${FOODS.map(f => `
-            <button class="card p-3 text-center ${(S.foods[f.id] || 0) ? '' : 'opacity-50'}" onclick="feedItem('${f.id}')">
-                <div class="text-4xl">${f.e}</div><div class="font-black text-sm mt-1">${f.name} ×${S.foods[f.id] || 0}</div>
-                <div class="text-xs mt-0.5" style="color:var(--muted)">飽足 +${f.food}・心情 +${f.mood}</div>
-            </button>`).join('')}</div>
+    const sat = satiety(m);
+    showModal(`<div class="card p-5 modal" style="background:#fffaf0;border-color:#eadcb8">
+        <div class="flex items-center justify-between mb-3"><span class="board-title text-lg">🧺 怪獸野餐</span><span class="pill" style="background:#fff;border:2px solid #eadcb8;color:#8b5e34">🍖 飽足 ${sat}%</span></div>
+        <div class="say" style="margin-bottom:.8rem"><div class="say-mon" style="font-size:2.6rem"><span style="${emojiStyle(m)}">${formOf(m).e}</span></div>
+            <div class="say-bubble text-sm font-bold" style="--sbg:#ffe9e9">${sat < 40 ? '肚子好餓…咕嚕咕嚕～' : sat < 80 ? '有點想吃點心耶！' : '我吃得好飽，不過甜點還有位子～'}${m.trait === 'glutton' ? '<br><span class="text-xs">🍽️ 貪吃：食物效果 +50%！</span>' : ''}</div></div>
+        <div class="picnic"><div class="grid grid-cols-2 gap-2">${FOODS.map(f => { const n = S.foods[f.id] || 0; return `
+            <button class="dish ${n ? '' : 'empty'}" onclick="feedItem('${f.id}')">
+                <span class="cnt">×${n}</span>
+                <div class="plate">${f.e}</div><div class="font-black text-sm mt-1">${f.name}</div>
+                <div class="text-[11px] mt-0.5" style="color:var(--muted)">飽足 +${f.food}・心情 +${f.mood}</div>
+            </button>`; }).join('')}</div></div>
         ${(() => {
             const favs = favRegions(m), words = shuffle(snackWords(m)).slice(0, 6), left = snacksLeft(m);
-            return `<div class="mt-3 p-3 rounded-2xl" style="background:var(--orange-t)">
-                <div class="flex items-center justify-between"><div class="font-black text-sm">😋 單字點心</div><span class="text-xs" style="color:var(--muted)">今天還能吃 ${Math.max(0, left)} 個</span></div>
-                <div class="text-xs mt-1" style="color:var(--muted)">${esc(m.name)} 愛吃：${favs.map(r => `${r.emoji}${r.name}`).join('、')}。答對意思就能餵牠，每吃 ${FAV_STEP} 個全能力 +1%（已吃 ${ateCount(m)} 個）</div>
-                ${words.length && left > 0 ? `<div class="flex flex-wrap gap-2 mt-2">${words.map(k => `<button class="pill" style="background:#fff;border:2px solid var(--orange);color:var(--orange-d)" onclick="snackQuiz(decodeURIComponent('${encodeURIComponent(k).replace(/'/g, '%27')}'))">${esc(S.dex[k].word)}</button>`).join('')}</div>`
-                    : `<div class="text-xs font-black mt-2" style="color:var(--orange-d)">${left <= 0 ? '今天吃夠多了，明天再來餵牠' : `圖鑑裡沒有牠沒吃過的愛吃單字了，去${favs.map(r => `「${r.name}」`).join('')}抓新的吧！`}</div>`}
+            return `<div class="chalk mt-4">
+                <div class="flex items-center justify-between"><div class="font-black">📋 今日單字點心</div><span class="text-xs font-black" style="color:#ffe39a">還能吃 ${Math.max(0, left)} 個</span></div>
+                <div class="text-xs mt-1" style="color:rgba(238,243,232,.8)">${esc(m.name)} 愛吃：${favs.map(r => `${r.emoji}${r.name}`).join('、')}。答對意思就能餵牠，每吃 ${FAV_STEP} 個全能力 +1%（已吃 ${ateCount(m)} 個）</div>
+                ${words.length && left > 0 ? `<div class="flex flex-wrap gap-2 mt-3">${words.map(k => `<button class="chalk-w" onclick="snackQuiz(decodeURIComponent('${encodeURIComponent(k).replace(/'/g, '%27')}'))">${esc(S.dex[k].word)}</button>`).join('')}</div>`
+                    : `<div class="text-xs font-black mt-2" style="color:#ffe39a">${left <= 0 ? '今天吃夠多了，明天再來餵牠' : `圖鑑裡沒有牠沒吃過的愛吃單字了，去${favs.map(r => `「${r.name}」`).join('')}抓新的吧！`}</div>`}
             </div>`; })()}
-        <div class="flex gap-2 mt-4"><button class="btn white flex-1" onclick="closeModal()">關閉</button><button class="btn orange flex-1" onclick="G.shopTab='food'; openShop()">🛍️ 買食物</button></div>
+        <div class="flex gap-2 mt-5"><button class="btn white flex-1" onclick="closeModal()">收起野餐墊</button><button class="btn orange flex-1" onclick="G.shopTab='food'; openShop()">🏪 去雜貨舖</button></div>
     </div>`);
 }
 function snackQuiz(key) {
@@ -1627,12 +1644,14 @@ function snackQuiz(key) {
     let pool = Object.values(S.dex).filter(d => d.mean);
     if (pool.length < 4) pool = [...pool, ...BASIC_WORDS.filter(b => !pool.some(x => x.word === b.word))];
     const c = G.snack = makeChallenge('meaning', w, pool);
-    showModal(`<div class="card p-5 modal text-center">
-        <div class="text-xs font-black" style="color:var(--muted)">答對意思，才能餵給 ${esc(m.name)} 吃</div>
-        <div class="text-3xl font-black mt-3">${esc(w.word)}</div>
-        <button class="btn blue sm mt-2" onclick="speak(G.snack.w.word)">🔊 聽發音</button>
+    showModal(`<div class="card p-5 modal text-center" style="background:#fffaf0;border-color:#eadcb8">
+        <div class="chalk">
+            <div class="text-xs font-black" style="color:#ffe39a">📋 單字點心・答對意思才能餵 ${esc(m.name)} 吃</div>
+            <div class="text-3xl font-black mt-2">${esc(w.word)}</div>
+            <button class="chalk-w mt-2" onclick="speak(G.snack.w.word)">🔊 聽發音</button>
+        </div>
         <div class="grid grid-cols-2 gap-2 mt-4">${c.options.map((o, i) => `<button class="opt center" onclick="snackAnswer(${i})"><span class="flex-1 break-words">${esc(o)}</span></button>`).join('')}</div>
-        <button class="btn white w-full mt-4" onclick="G.snack=null; openFood()">返回</button>
+        <button class="btn white w-full mt-4" onclick="G.snack=null; openFood()">回野餐墊</button>
     </div>`);
     speak(w.word);
 }
