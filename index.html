@@ -1825,7 +1825,7 @@ function snackQuiz(key) {
     if (!m || !w || m.ate?.[key]) return;
     if (snacksLeft(m) <= 0) return toast('今天吃夠多單字點心了，明天再來');
     let pool = Object.values(S.dex).filter(d => d.mean);
-    if (pool.length < 4) pool = [...pool, ...BASIC_WORDS.filter(b => !pool.some(x => x.word === b.word))];
+    if (pool.length < 4) pool = [...pool, ...starterWords().filter(b => !pool.some(x => x.word === b.word))];
     const c = G.snack = makeChallenge('meaning', w, pool);
     showModal(`<div class="card p-5 modal text-center" style="background:var(--paper);border-color:var(--pline)">
         <div class="chalk">
@@ -2371,7 +2371,7 @@ function takeStageWords(regionId) {
 
 // ---------- 離線固定練習模板（offline-bank.js）----------
 // 沒有 API Key、或連不上 Claude 時改用內建題庫：依「單字難度」分三級，每級每區 25 字
-// （第 n 站固定是第 n 組 5 個字）；複合字 25 個；文法 12 個主題各 12 題（8 題一般＋4 題進階）。
+// （第 n 站固定是第 n 組 5 個字）；複合字每級 25 個；文法 12 個主題各 12 題（8 題一般＋4 題進階）。
 const OFFLINE_OK_KEY = 'linguamon_offline_ok';
 const OFFLINE_TIER = { A1: 'basic', A2: 'basic', B1: 'mid', B2: 'mid', TOEIC: 'mid', C1: 'adv', C2: 'adv', IELTS: 'adv', TOEFL: 'adv', GRE: 'adv' };
 const OFFLINE_TIER_LABEL = { basic: '基礎級', mid: '中級', adv: '進階級' };
@@ -2383,7 +2383,7 @@ function offlineWord([word, pos, ipa, mean, example, trans, rarity, parts, partM
 function offlineStageWords(regionId, idx) {
     if (!offlineReady()) throw new ClaudeError('離線題庫沒有載入，重新整理頁面再試一次。', 0);
     const workshop = regionId === WORKSHOP.id;
-    const all = ((workshop ? OFFLINE_BANK.compound : OFFLINE_BANK.words[offlineTier()]?.[regionId]) || []).map(offlineWord);
+    const all = ((workshop ? OFFLINE_BANK.compound[offlineTier()] : OFFLINE_BANK.words[offlineTier()]?.[regionId]) || []).map(offlineWord);
     const known = w => !!S.dex[w.word.toLowerCase()];
     // 工坊：先給還沒收集的複合字，全收完就拿收過的出來複習
     const words = workshop ? [...shuffle(all.filter(w => !known(w))), ...shuffle(all.filter(known))].slice(0, 5)
@@ -2407,6 +2407,11 @@ function offlineGrammar(t) {
 // 連不上 Claude 時，錯誤畫面多一顆「改用離線題庫」
 function offlineAlt(action) { return offlineReady() ? { label: '📦 改用離線題庫', action } : null; }
 const OFFLINE_BADGE = '📦 離線題庫';
+// 圖鑑裡的字太少時（剛開始玩），小遊戲、競技場、點心改用目前難度題庫各區的第一個字
+function starterWords() {
+    const t = offlineReady() && OFFLINE_BANK.words[offlineTier()];
+    return t ? Object.values(t).map(a => offlineWord(a[0])) : BASIC_WORDS;
+}
 function offlineBadge() { return `${OFFLINE_BADGE}・${OFFLINE_TIER_LABEL[offlineTier()]}`; }
 
 // ============================================================
@@ -3425,7 +3430,7 @@ async function startStage(regionId, idx, offline = !apiKey) {
     try {
         const words = offline ? offlineStageWords(regionId, idx) : await takeStageWords(regionId);
         if (!G.play || G.play.kind !== 'stage') return;
-        if (offline) { const b = workshop ? OFFLINE_BADGE : offlineBadge(); toast(apiKey ? `${b}：這關用內建的固定單字` : `${b}：沒有設定 API，用內建的固定單字`, 'info', 2600); }
+        if (offline) { const b = offlineBadge(); toast(apiKey ? `${b}：這關用內建的固定單字` : `${b}：沒有設定 API，用內建的固定單字`, 'info', 2600); }
         Object.assign(G.play, { words, phase: 'intro', introIdx: 0, queue: stageChallenges(words, workshop), qi: 0, hearts: 3, mistakes: 0, combo: 0, maxCombo: 0, done: 0, total: words.length * 2 });
         renderIntro();
     } catch (e) {
@@ -3478,7 +3483,7 @@ function startFun() {
     const m = activeMon();
     if (!m) return;
     let words = Object.values(S.dex);
-    if (words.length < 4) words = BASIC_WORDS.map(w => ({ ...w, pos: '', distractors: [] }));
+    if (words.length < 4) words = starterWords().map(w => ({ ...w, pos: w.pos || '', distractors: [] }));
     const queue = shuffle(words).slice(0, 6).map(w => makeChallenge(pick(['listen', 'meaning', 'listen']), w, words));
     G.play = { kind: 'fun', words, phase: 'funIntro', queue, qi: 0, hearts: Infinity, mistakes: 0, combo: 0, maxCombo: 0, done: 0, total: queue.length, timerSec: 8 };
     openPlay();
@@ -3522,7 +3527,7 @@ function startGame(id) {
 
 function gamePool(n) {
     let w = Object.values(S.dex).filter(d => d.mean);
-    if (w.length < n) w = [...w, ...BASIC_WORDS.filter(b => !w.some(x => x.word === b.word))];
+    if (w.length < n) w = [...w, ...starterWords().filter(b => !w.some(x => x.word === b.word))];
     // 同一局內中文意思不可重複，否則會無法判斷
     const seen = new Set();
     return shuffle(w).filter(x => !seen.has(x.mean) && seen.add(x.mean)).slice(0, n);
@@ -3944,7 +3949,7 @@ function startBattle(i) {
     const t = TRAINERS[i];
     stopGame();
     let words = Object.values(S.dex).filter(d => d.mean);
-    if (words.length < 4) words = [...words, ...BASIC_WORDS.filter(b => !words.some(x => x.word === b.word))];
+    if (words.length < 4) words = [...words, ...starterWords().filter(b => !words.some(x => x.word === b.word))];
     const mySide = x => {
         const side = battleSide(monBattleStats(x), x.species, levelInfo(x).lv, x.name);
         if (starsOf(x) >= 3) Object.keys(side.pp).forEach(k => { side.pp[k]++; });
@@ -5101,7 +5106,11 @@ function renderTutorPicks() {
     if (!box) return;
     const mine = [...pronWeakList().map(w => w.word), ...wrongWords().map(d => d.word), ...Object.values(S.dex).sort((a, b) => (b.caught || 0) - (a.caught || 0)).map(d => d.word)];
     const words = [...new Set(mine)].slice(0, 6);
-    const samples = ['th 要怎麼唸？', '我想點一杯熱拿鐵', '「不好意思，借過」怎麼說', 'comfortable', 'world 跟 word 怎麼分'];
+    const samples = {
+        basic: ['th 要怎麼唸？', '我想點一杯熱拿鐵', '「謝謝你幫我」怎麼說', 'comfortable', 'world 跟 word 怎麼分'],
+        mid: ['「不好意思，借過」怎麼說', '我想跟主管請一天假', 'vegetable', 'thirteen 跟 thirty 怎麼分', '「讓我考慮一下」怎麼說'],
+        adv: ['「這個提案還有改進空間」怎麼委婉地說', 'entrepreneur', '「我不完全同意」的正式說法', 'particularly', 'desert 跟 dessert 重音差在哪']
+    }[offlineTier()];
     box.innerHTML = [...words.map(w => ({ t: `教我唸：${w}`, l: `📖 ${w}` })), ...samples.map(t => ({ t, l: t }))]
         .map(x => `<button class="tchip" data-t="${esc(x.t)}" onclick="tutorSend(this.dataset.t)">${esc(x.l)}</button>`).join('');
 }
@@ -5847,11 +5856,38 @@ const PAIRS = [
     { a: ['word', '字'], b: ['world', '世界'], tag: 'l/r', zh: 'world 結尾舌尖要往上碰一下發出 l', en: 'In world, lift your tongue for the l at the end.' },
     { a: ['walk', '走路'], b: ['work', '工作'], tag: '長短音', zh: 'walk 嘴巴張開圓圓的，沒有 l 的音；work 舌頭捲起', en: 'walk has an open "aw"; work has an "er" sound.' },
     { a: ['bag', '袋子'], b: ['back', '背'], tag: '字尾子音', zh: '字尾 g 有聲、前面母音較長；k 短而有力', en: 'A final g makes the vowel longer; k is short and sharp.' },
-    { a: ['eyes', '眼睛'], b: ['ice', '冰'], tag: '字尾子音', zh: 'eyes 字尾 z 要振動喉嚨；ice 字尾 s 不振動', en: 'The z at the end of eyes buzzes; the s in ice does not.' }
+    { a: ['eyes', '眼睛'], b: ['ice', '冰'], tag: '字尾子音', zh: 'eyes 字尾 z 要振動喉嚨；ice 字尾 s 不振動', en: 'The z at the end of eyes buzzes; the s in ice does not.' },
+    // 中級：重音、較長的字
+    { lv: 'mid', a: ['thirteen', '十三'], b: ['thirty', '三十'], tag: '重音', zh: 'thirteen 重音在後面、尾巴拉長；thirty 重音在前面', en: 'thirTEEN stresses the end; THIRty stresses the start.' },
+    { lv: 'mid', a: ['desert', '沙漠'], b: ['dessert', '甜點'], tag: '重音', zh: 'desert 重音在前面；dessert 重音在後面', en: 'DEsert stresses the first part; desSERT stresses the second.' },
+    { lv: 'mid', a: ['clown', '小丑'], b: ['crown', '王冠'], tag: 'l/r', zh: 'clown 舌尖往上頂發 l；crown 舌頭往後捲發 r', en: 'For clown, lift your tongue tip; for crown, curl it back.' },
+    { lv: 'mid', a: ['alive', '活著的'], b: ['arrive', '抵達'], tag: 'l/r', zh: 'alive 舌尖碰上排牙齒後面；arrive 舌頭捲起不碰任何地方', en: 'alive has l with the tongue tip up; arrive has r, curled back.' },
+    { lv: 'mid', a: ['clothes', '衣服'], b: ['close', '關上'], tag: 'th', zh: 'clothes 結尾先輕輕帶出振動的 th；close 直接發 z', en: 'clothes has a soft buzzing th before the end; close goes straight to z.' },
+    { lv: 'mid', a: ['breathe', '呼吸'], b: ['breeze', '微風'], tag: 'th', zh: 'breathe 結尾舌尖伸出、喉嚨振動；breeze 結尾是 z', en: 'breathe ends with your tongue between your teeth; breeze ends with z.' },
+    { lv: 'mid', a: ['lunch', '午餐'], b: ['launch', '發射'], tag: '母音', zh: 'lunch 是短促放鬆的「ㄚ」；launch 嘴巴張大成圓形', en: 'lunch has a short, relaxed "uh"; launch opens wide and round.' },
+    { lv: 'mid', a: ['wonder', '好奇'], b: ['wander', '漫步'], tag: '母音', zh: 'wonder 第一音節短而放鬆；wander 嘴巴張大', en: 'wonder starts with a relaxed "uh"; wander opens wide, "ah".' },
+    { lv: 'mid', a: ['coat', '外套'], b: ['caught', '抓到了'], tag: '母音', zh: 'coat 是會滑動的「歐」；caught 嘴巴張開、不滑動', en: 'coat glides "oh-oo"; caught stays open, "aw".' },
+    // 進階：抽象或少見的字
+    { lv: 'adv', a: ['collect', '收集'], b: ['correct', '正確的'], tag: 'l/r', zh: 'collect 中間是 l，舌尖往上頂；correct 中間是 r，舌頭往後捲', en: 'collect has l in the middle; correct has r.' },
+    { lv: 'adv', a: ['cancel', '取消'], b: ['cancer', '癌症'], tag: 'l/r', zh: 'cancel 結尾舌尖往上碰出 l；cancer 結尾捲舌', en: 'cancel ends with the tongue tip up; cancer ends with a curled r.' },
+    { lv: 'adv', a: ['loyal', '忠誠的'], b: ['royal', '皇家的'], tag: 'l/r', zh: 'loyal 開頭舌尖頂上排牙齒後面；royal 開頭嘴唇微嘟、舌頭捲起', en: 'loyal starts with l; royal starts with rounded lips and r.' },
+    { lv: 'adv', a: ['flesh', '肉體'], b: ['fresh', '新鮮的'], tag: 'l/r', zh: 'flesh 是 fl，舌尖往上；fresh 是 fr，舌頭往後捲', en: 'flesh has fl; fresh has fr.' },
+    { lv: 'adv', a: ['elect', '選出'], b: ['erect', '豎立'], tag: 'l/r', zh: 'elect 中間舌尖往上碰；erect 中間舌頭捲起', en: 'elect has l in the middle; erect has r.' },
+    { lv: 'adv', a: ['faith', '信念'], b: ['face', '臉'], tag: 'th', zh: 'faith 結尾舌尖伸出吹氣；face 結尾是 s', en: 'faith ends with th; face ends with s.' },
+    { lv: 'adv', a: ['worth', '值得'], b: ['worse', '更糟'], tag: 'th', zh: 'worth 結尾舌尖伸出吹氣；worse 結尾是 s', en: 'worth ends with th; worse ends with s.' },
+    { lv: 'adv', a: ['vast', '廣大的'], b: ['fast', '快的'], tag: 'v', zh: 'vast 上齒碰下唇並振動喉嚨；fast 只吹氣不振動', en: 'vast buzzes; fast is just air.' },
+    { lv: 'adv', a: ['vanish', '消失'], b: ['banish', '放逐'], tag: 'v', zh: 'vanish 上齒輕咬下唇；banish 雙唇閉合再打開', en: 'vanish uses teeth and lip; banish uses both lips.' }
 ];
+// 依難度選 8 組：基礎只出基礎；中級 5 組中級＋3 組基礎；進階 5 組進階＋3 組中級
+function pairsForLevel() {
+    const tier = offlineTier(), of = lv => PAIRS.filter(p => (p.lv || 'basic') === lv);
+    if (tier === 'basic') return shuffle(of('basic')).slice(0, 8);
+    const [own, lower] = tier === 'adv' ? [of('adv'), of('mid')] : [of('mid'), of('basic')];
+    return shuffle([...shuffle(own).slice(0, 5), ...shuffle(lower).slice(0, 3)]);
+}
 function startPairs() {
     drillStop();
-    G.pairs = { list: shuffle(PAIRS).slice(0, 8).map(p => ({ ...p, ans: Math.random() < .5 ? 'a' : 'b' })), i: 0, score: 0, picked: null };
+    G.pairs = { list: pairsForLevel().map(p => ({ ...p, ans: Math.random() < .5 ? 'a' : 'b' })), i: 0, score: 0, picked: null };
     renderPairs();
 }
 function pairWord(q) { return q[q.ans][0]; }
