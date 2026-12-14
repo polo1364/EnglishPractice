@@ -1,6 +1,6 @@
 // 單字怪獸 LinguaMon - Service Worker
 // 讓 App 可以安裝到手機，並在沒有網路時也能開啟（訓練場、小遊戲、競技場不需要 API；冒險和文法道館有內建固定題庫）
-const VERSION = 'linguamon-v34';
+const VERSION = 'linguamon-v35';
 const SHELL = [
     './',
     './index.html',

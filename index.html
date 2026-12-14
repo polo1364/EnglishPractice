@@ -2370,9 +2370,12 @@ function takeStageWords(regionId) {
 }
 
 // ---------- 離線固定練習模板（offline-bank.js）----------
-// 沒有 API Key、或連不上 Claude 時改用內建題庫：每區 25 字（第 n 站固定是第 n 組 5 個字）、
-// 複合字 25 個、文法 12 個主題各 8 題。題庫不分難度，由淺到深排列。
+// 沒有 API Key、或連不上 Claude 時改用內建題庫：依「單字難度」分三級，每級每區 25 字
+// （第 n 站固定是第 n 組 5 個字）；複合字 25 個；文法 12 個主題各 12 題（8 題一般＋4 題進階）。
 const OFFLINE_OK_KEY = 'linguamon_offline_ok';
+const OFFLINE_TIER = { A1: 'basic', A2: 'basic', B1: 'mid', B2: 'mid', TOEIC: 'mid', C1: 'adv', C2: 'adv', IELTS: 'adv', TOEFL: 'adv', GRE: 'adv' };
+const OFFLINE_TIER_LABEL = { basic: '基礎級', mid: '中級', adv: '進階級' };
+function offlineTier() { return OFFLINE_TIER[S.level] || 'mid'; }
 function offlineReady() { return typeof OFFLINE_BANK === 'object' && !!OFFLINE_BANK; }
 function offlineWord([word, pos, ipa, mean, example, trans, rarity, parts, partMeans]) {
     return { word, pos, ipa, mean, example, trans, rarity, distractors: [], ...(parts ? { parts: parts.split('+'), partMeans: (partMeans || '+').split('+') } : {}) };
@@ -2380,7 +2383,7 @@ function offlineWord([word, pos, ipa, mean, example, trans, rarity, parts, partM
 function offlineStageWords(regionId, idx) {
     if (!offlineReady()) throw new ClaudeError('離線題庫沒有載入，重新整理頁面再試一次。', 0);
     const workshop = regionId === WORKSHOP.id;
-    const all = ((workshop ? OFFLINE_BANK.compound : OFFLINE_BANK.words[regionId]) || []).map(offlineWord);
+    const all = ((workshop ? OFFLINE_BANK.compound : OFFLINE_BANK.words[offlineTier()]?.[regionId]) || []).map(offlineWord);
     const known = w => !!S.dex[w.word.toLowerCase()];
     // 工坊：先給還沒收集的複合字，全收完就拿收過的出來複習
     const words = workshop ? [...shuffle(all.filter(w => !known(w))), ...shuffle(all.filter(known))].slice(0, 5)
@@ -2393,14 +2396,18 @@ function offlineStageWords(regionId, idx) {
 function offlineGrammar(t) {
     const g = offlineReady() && OFFLINE_BANK.grammar[t.value];
     if (!g) throw new ClaudeError('離線題庫沒有這個文法主題。', 0);
-    const seen = new Set(S.grammarSeen || []);
-    const quiz = [...shuffle(g.quiz.filter(q => !seen.has(q[0]))), ...shuffle(g.quiz.filter(q => seen.has(q[0])))].slice(0, 5)
+    const seen = new Set(S.grammarSeen || []), tier = offlineTier();
+    // 基礎只出一般題；中級一般＋進階混著出；進階先出進階題。每組裡沒做過的先出
+    const isAdv = q => q[4] === 'adv';
+    const groups = tier === 'basic' ? [g.quiz.filter(q => !isAdv(q))] : tier === 'adv' ? [g.quiz.filter(isAdv), g.quiz.filter(q => !isAdv(q))] : [g.quiz];
+    const quiz = [...groups.flatMap(x => shuffle(x.filter(q => !seen.has(q[0])))), ...groups.flatMap(x => shuffle(x.filter(q => seen.has(q[0]))))].slice(0, 5)
         .map(([question, options, answer, reason]) => ({ question, options, answer, reason }));
     return { concept: g.concept, explanation: g.explanation, examples: g.examples, quiz };
 }
 // 連不上 Claude 時，錯誤畫面多一顆「改用離線題庫」
 function offlineAlt(action) { return offlineReady() ? { label: '📦 改用離線題庫', action } : null; }
 const OFFLINE_BADGE = '📦 離線題庫';
+function offlineBadge() { return `${OFFLINE_BADGE}・${OFFLINE_TIER_LABEL[offlineTier()]}`; }
 
 // ============================================================
 // 進度
@@ -3285,7 +3292,7 @@ function openKeyModal(firstRun = false) {
             <button class="btn flex-[2]" onclick="saveKey(${firstRun})">儲存</button>
         </div>
         ${firstRun && offlineReady() ? `<button class="btn white w-full mt-2" onclick="safeSet(OFFLINE_OK_KEY, '1'); closeModal(); toast('先用內建題庫玩！之後可以到「我的」設定 API', 'info', 3200)">${OFFLINE_BADGE}：先不設定，直接開始</button>
-        <p class="text-xs mt-2 text-center" style="color:var(--muted)">內建題庫：20 區各 25 個單字、複合字工坊、12 個文法主題。AI 對話和家教課仍需要 Key。</p>` : ''}
+        <p class="text-xs mt-2 text-center" style="color:var(--muted)">內建題庫：基礎／中級／進階三級，每級 20 區各 25 個單字，加上複合字工坊、12 個文法主題。AI 對話和家教課仍需要 Key。</p>` : ''}
     </div>`, { dismissable: !firstRun });
     setTimeout(() => $('key-input')?.focus(), 50);
 }
@@ -3418,7 +3425,7 @@ async function startStage(regionId, idx, offline = !apiKey) {
     try {
         const words = offline ? offlineStageWords(regionId, idx) : await takeStageWords(regionId);
         if (!G.play || G.play.kind !== 'stage') return;
-        if (offline) toast(apiKey ? `${OFFLINE_BADGE}：這關用內建的固定單字` : `${OFFLINE_BADGE}：沒有設定 API，用內建的固定單字`, 'info', 2600);
+        if (offline) { const b = workshop ? OFFLINE_BADGE : offlineBadge(); toast(apiKey ? `${b}：這關用內建的固定單字` : `${b}：沒有設定 API，用內建的固定單字`, 'info', 2600); }
         Object.assign(G.play, { words, phase: 'intro', introIdx: 0, queue: stageChallenges(words, workshop), qi: 0, hearts: 3, mistakes: 0, combo: 0, maxCombo: 0, done: 0, total: words.length * 2 });
         renderIntro();
     } catch (e) {
@@ -4266,7 +4273,7 @@ function renderLesson() {
     const d = G.play.lesson;
     $('play-head').innerHTML = `<button class="btn white sm" onclick="closePlay()" aria-label="離開">✕</button><div class="font-black">${G.play.topic.e} 文法道館</div>`;
     $('play-body').innerHTML = `<div class="card p-5 anim-in">
-        <div class="text-xs font-black" style="color:var(--purple-d)">今日心法${G.play.offline ? `・${OFFLINE_BADGE}` : ''}</div>
+        <div class="text-xs font-black" style="color:var(--purple-d)">今日心法${G.play.offline ? `・${offlineBadge()}` : ''}</div>
         <div class="text-2xl font-black mt-1">${esc(d.concept || G.play.topic.label)}</div>
         <p class="mt-3 leading-relaxed">${esc(d.explanation || '')}</p>
         <div class="mt-4 space-y-2">${(d.examples || []).filter(Boolean).slice(0, 3).map(s => `<button class="w-full text-left p-3 rounded-xl italic border-0" style="background:var(--purple-t)" onclick="speak(this.textContent)">${esc(s)}</button>`).join('')}</div>
@@ -4281,7 +4288,7 @@ function renderIntro() {
     const rc = ['', '#9aa595', '#3b9ae1', '#a855f7'];
     $('play-head').innerHTML = `<button class="btn white sm" onclick="confirmQuit()" aria-label="離開">✕</button>
         <div class="flex-1 flex gap-1.5">${p.words.map((_, i) => `<span class="h-2.5 flex-1 rounded-full" style="background:${i <= p.introIdx ? p.region.c : '#dde6d8'}"></span>`).join('')}</div>
-        ${p.offline && !p.workshop ? `<span class="pill text-xs whitespace-nowrap" title="沒有 API 時每站的單字是固定的">${OFFLINE_BADGE}</span>`
+        ${p.offline && !p.workshop ? `<span class="pill text-xs whitespace-nowrap" title="沒有 API 時每站的單字是固定的，依「單字難度」分三級">${offlineBadge()}</span>`
             : `<button class="btn white sm whitespace-nowrap" onclick="rerollStage()" title="換一批新單字">🔄 換一批</button>`}`;
     $('play-body').innerHTML = `<div class="text-center anim-in" key="${p.introIdx}">
         <div class="text-sm font-black mt-2" style="color:${p.region.cd}">${p.workshop ? '🧩 新零件到貨！' : '🌿 野生單字出現了！'}（${p.introIdx + 1}/${p.words.length}）</div>
