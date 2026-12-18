@@ -1,0 +1,110 @@
+/* 共用色彩與紙張 */
+:root {
+    --bg: #e8f6ef;
+    --ink: #213f46;
+    --line: #d5e6df;
+    --muted: #526e71;
+    --green: #159875;
+    --green-d: #096751;
+    --green-t: #d6f6e6;
+    --paper: #fffbef;
+    --pline: #ebd6ac;
+    --land: url(art/bg_meadow.webp);
+    --shade: rgb(34 80 76 / 12%);
+}
+body.night {
+    --land: url(art/bg_night.webp);
+    --shade: rgb(0 0 0 / 25%);
+}
+body, .overlay {
+    background-image: radial-gradient(var(--shade) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+@media (min-width: 640px) {
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(90deg, transparent, var(--bg) 40% 60%, transparent), var(--land) center / cover;
+        opacity: .48;
+    }
+    #app { background: var(--bg); box-shadow: 0 0 64px var(--shade); }
+}
+#app header { box-shadow: 0 5px 12px var(--shade); margin-bottom: 8px; }
+#top-mon { background: var(--card); border-radius: 50%; padding: 3px; }
+.pill, .bar { box-shadow: inset 0 2px 3px var(--shade); }
+.card, .qcard, .bubble, .dock, .log {
+    box-shadow: 0 3px 0 var(--shade), 0 8px 18px var(--shade);
+}
+.btn:not(.white), .go-ticket {
+    background-image: linear-gradient(#fff3, transparent 48%, #0001);
+    text-shadow: 0 1px 2px #0003;
+}
+.opt, .tile, .act, .goods, .mini, .slip {
+    background-image: linear-gradient(160deg, transparent 50%, var(--shade) 170%);
+}
+.modal-bg { background: rgb(14 42 49 / 54%); backdrop-filter: blur(5px); }
+.modal { box-shadow: 0 6px 0 var(--shade), 0 20px 60px #10283740; }
+button:focus-visible { outline: 3px solid var(--blue-d); outline-offset: 2px; }
+
+/* 初次選擇夥伴 */
+.starter { padding: 0 clamp(12px, 4vw, 22px) 24px; }
+.card.starter::before { display: none; }
+.welcome {
+    margin-inline: min(-12px, max(-4vw, -22px));
+    height: clamp(120px, 25dvh, 190px);
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    padding-bottom: 24px;
+    background: var(--land) center / cover;
+}
+.welcome img { width: 24%; max-height: 85%; object-fit: contain; filter: drop-shadow(0 5px 2px #37212142); }
+.welcome img:first-child { order: 1; width: 28%; max-height: 95%; transform: translateY(6px); }
+.welcome img:last-child { order: 2; }
+.starter .ribbon { margin-top: -18px; vertical-align: top; }
+.partner {
+    padding: 12px 2px;
+    background: linear-gradient(color-mix(in srgb, var(--species) 22%, var(--card)), var(--card));
+    border-color: color-mix(in srgb, var(--species) 65%, var(--card));
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--species) 45%, var(--paper));
+}
+.partner:hover, .partner:focus-visible { border-color: var(--species); transform: translateY(-3px); }
+.partner .text-5xl { font-size: clamp(38px, 12vw, 54px); }
+.partner .text-5xl img, .b-mon img, .isle-mon img, .mini img { filter: drop-shadow(0 3px 1px #30211730); }
+
+/* 牧場與冒險 */
+.card.scene { border: 3px solid var(--card); }
+.habitat .shadow { background: radial-gradient(ellipse, #39243373, transparent 72%); }
+.habitat .monster { filter: drop-shadow(0 4px 3px #46241633); }
+.nameplate { box-shadow: 0 3px 0 var(--shade); }
+.spot-ico { background-image: linear-gradient(150deg, #fff4, transparent 55%, var(--shade)); }
+.note { background-image: repeating-linear-gradient(0deg, transparent 0 23px, #9773360b 23px 24px); }
+#chat-box, #tutor-box { border-radius: 18px; }
+.tabbar { box-shadow: 0 -5px 20px var(--shade); }
+.tab { position: relative; font-weight: 900; }
+.tab.active { background: linear-gradient(var(--green-t), transparent); }
+.tab.active::before { content: ''; position: absolute; inset: 0 25% auto; height: 4px; border-radius: 4px; background: var(--green); }
+.tab .ico { opacity: .85; filter: saturate(.65); }
+.pp-cover {
+    background: linear-gradient(90deg, #134a40 12%, #134a40ed 55%, #134a4040), url(art/bg_castle.webp) center 47% / cover;
+}
+.pp-photo { background: var(--land) center / cover; }
+.pp-photo img { filter: drop-shadow(0 2px 2px #30211755); }
+.mback {
+    background: radial-gradient(circle, #ffe8ab99, transparent 64%), url(art/bg_night.webp) center / cover;
+    box-shadow: inset 0 0 0 2px #f5d691, 0 4px 0 #51498c;
+}
+.qcard {
+    background-image: radial-gradient(ellipse at 50% -50%, color-mix(in srgb, var(--qc) 22%, transparent), transparent 70%);
+}
+#chat-talk h2, #chat-tutor h2 { letter-spacing: .025em; }
+#chat-box > div > .card, #tutor-box > div > .card { border-color: var(--line); }
+@media (max-width: 360px) {
+    .starter .text-2xl { font-size: 1.25rem; }
+    .hp-card { padding-inline: 5px; }
+    .hp-card .text-sm { font-size: .75rem; }
+    .b-mon, .b-mon.me { font-size: 72px; }
+    .go-ticket { gap: .55rem; padding-inline: .75rem; }
+}

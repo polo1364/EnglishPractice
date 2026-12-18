@@ -1,10 +1,12 @@
 // 單字怪獸 LinguaMon - Service Worker
 // 讓 App 可以安裝到手機，並在沒有網路時也能開啟（訓練場、小遊戲、競技場不需要 API；冒險和文法道館有內建固定題庫）
-const VERSION = 'linguamon-v36';
+const VERSION = 'linguamon-v41';
 const SHELL = [
     './',
     './index.html',
     './tailwind.css',
+    './art.css',
+    './icons/icon-maskable-512.png',
     './offline-bank.js',   // 沒有 API 時的固定練習題庫
     './manifest.webmanifest',
     './icons/icon-192.png',
@@ -12,8 +14,10 @@ const SHELL = [
     './icons/apple-touch-icon.png',
     './icons/favicon-64.png'
 ];
-// Q 版美術（怪獸 24 張 + 分支最終型態 16 張 + 魔王 20 張）
+// Q 版美術（怪獸 50 張 + 魔王 20 張 + 場景 7 張 + 操作圖示 9 張 + 道具圖集）
 const ART = [
+    'items', 'ui_home', 'ui_map', 'ui_dex', 'ui_chat', 'ui_me', 'ui_food', 'ui_pet', 'ui_play', 'ui_wear',
+    'bg_island', 'bg_meadow', 'bg_beach', 'bg_candy', 'bg_snow', 'bg_night', 'bg_castle',
     ...['dragon', 'sea', 'cat', 'bird', 'bunny', 'bug', 'dino', 'ghost'].flatMap(s => [`sp_${s}_guard`, `sp_${s}_battle`]),
     ...['fox', 'wolf'].flatMap(s => [1, 2, 3, 'guard', 'battle'].map(f => `sp_${s}_${f}`)),   // 傳說種族
     'sp_dragon_1', 'sp_dragon_2', 'sp_dragon_3', 'sp_sea_1', 'sp_sea_2', 'sp_sea_3',
@@ -62,7 +66,7 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // CDN（字型、Fluent 圖示、彩帶特效）：先用快取，背景再更新
+    // CDN（字型、彩帶特效）：先用快取，背景再更新
     event.respondWith(
         caches.open(RUNTIME).then(cache => cache.match(req).then(hit => {
             const net = fetch(req).then(res => {

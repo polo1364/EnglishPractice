@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-    <meta name="theme-color" content="#eaf6e4">
+    <meta name="theme-color" content="#e8f6ef">
     <title>單字怪獸 LinguaMon</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -52,7 +52,7 @@
         body.night .say-bubble { --sbg: #f6eedb !important; color: #24331f !important; }
         body.night .isle, body.night .battle-field, body.night .arena { filter: brightness(.82) saturate(.9); }
         body.night .pill { filter: brightness(.92); }
-        body.night img.fe:not(.art) { filter: brightness(.95); }
+        body.night .fe:not(.art) { filter: brightness(.95); }
         body.night .qnote.done, body.night .goods.on { background: #22351d; }
         body.night .goods.on { border-color: #4f7a43; box-shadow: 0 4px 0 #35552c; }
         body.night .slip.ready { background: #3b2c16; border-color: #8a5a2a; box-shadow: 0 3px 0 #5c3d1c; }
@@ -64,7 +64,7 @@
         body.night [style*="background:#fff6d6"], body.night [style*="background:#fff1c2"] { background: #3d3418 !important; }
         /* ===== 減少動態：系統設定開啟時，停掉一直在動的動畫 ===== */
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
         }
         /* ===== 換頁：紙張滑進來 ===== */
         .page-in { animation: pageIn .32s cubic-bezier(.2,.9,.3,1); }
@@ -160,19 +160,37 @@
 
         /* ===== 怪獸 ===== */
         .monster-wrap { position: relative; display: inline-block; line-height: 1; cursor: pointer; user-select: none; }
-        .monster { display: inline-block; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 10px 0 rgba(36, 51, 31, .08)); }
+        .monster { position: relative; display: inline-block; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 10px 0 rgba(36, 51, 31, .08)); }
         .monster-wrap.hop .monster { animation: hop .5s; }
         .monster-wrap.awake::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 79, .75) 0%, rgba(255, 170, 60, .35) 45%, transparent 70%); animation: aura 2.4s ease-in-out infinite; pointer-events: none; }
         @keyframes aura { 0%, 100% { transform: scale(.9); opacity: .55; } 50% { transform: scale(1.08); opacity: 1; } }
-        .acc { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; animation: bob 2.6s ease-in-out infinite; }
+        .acc { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
         .acc.head { top: -32%; }
         .acc.face { top: 22%; }
         /* Q 版圖：配件依每個型態的臉部錨點定位（left/top/rotate 由 accHTML 寫在 style） */
-        .acc.fit { line-height: 1; }
+        .acc.fit { line-height: 1; display: flex; width: max-content; }
+        .headset { position: relative; width: 1em; height: 0; }
+        .headset i { position: absolute; bottom: 0; left: .04em; right: .04em; height: var(--arch);
+            border: .07em solid #3199e8; border-bottom: none; border-radius: 50% 50% 0 0 / 95% 95% 0 0;
+            clip-path: inset(-3px -3px 2px); box-shadow: 0 -1px 0 1px #212039, inset 0 1px 0 1px #212039; }
+        .headset::before, .headset::after { content: ''; position: absolute; z-index: 1; top: -.15em;
+            width: .14em; height: .29em; border-radius: .07em; border: .025em solid #19172e;
+            background: linear-gradient(110deg, #ddffff 10%, #4eabfa 42%, #25489e 72%, #272540 73%); }
+        .headset::before { left: 0; }
+        .headset::after { right: 0; transform: scaleX(-1); }
+        .headset.slim::before, .headset.slim::after { width: .105em; height: .24em; top: -.12em; }
+        .headset.slim i { left: .02em; right: .02em; border-width: .055em; border-radius: 38% 38% 0 0 / 80% 80% 0 0; }
+        .eyewear { display: flex; gap: .14em; align-items: center; position: relative; }
+        .eyewear i { width: .86em; height: .86em; border: .075em solid #61361b; border-radius: 50%;
+            background: linear-gradient(135deg, #fff8 12%, #abebff24 40%); box-shadow: inset 0 0 0 .045em #f7bc55; }
+        .eyewear i + i::before { content: ''; position: absolute; left: 45%; right: 45%; top: 40%;
+            height: .09em; min-height: 1px; background: #482d2a; }
+        .eyewear.shades i { height: .72em; border-radius: 20% 20% 48% 48%; border-color: #211b32;
+            background: linear-gradient(135deg, #1e163699 15%, #c2ddff77 24%, #30345680 35%); box-shadow: inset 0 .06em #81719e; }
+        .eyewear.shades.light-tint i { background: linear-gradient(135deg, #1e163699 10%, #c2ddff66 20%, #30345618 35%, #30345618 70%, #211b3299); }
+        .eyewear i:only-child { width: 1em; }
         .shadow { width: 60%; height: 12px; margin: 4px auto 0; border-radius: 50%; background: rgba(36,51,31,.10); animation: shadow 2.6s ease-in-out infinite; }
         @keyframes bob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.02, .98); } }
-        .acc { animation-name: bobacc; }
-        @keyframes bobacc { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -8px); } }
         @keyframes shadow { 0%,100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.85); opacity: .7; } }
         @keyframes hop { 0% { transform: translateY(0); } 35% { transform: translateY(-28px) rotate(-6deg); } 70% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
 
@@ -184,10 +202,16 @@
         @keyframes aJump { 30% { transform: translateY(-42px) scale(.95, 1.05); } 55% { transform: translateY(0) scale(1.12, .88); } 75% { transform: translateY(-10px); } }
         .monster-wrap.a-spin { animation: aSpin .9s ease-in-out; }
         @keyframes aSpin { 40% { transform: translateY(-18px) rotate(200deg); } 100% { transform: rotate(360deg); } }
-        .monster-wrap.a-look { animation: aLook 1.8s ease-in-out; }
+        /* 轉身瞬間切換朝向，避免鏡框和臉一起被壓成零寬。 */
+        .monster-wrap.a-look { animation: aLook 1.8s step-end; }
         @keyframes aLook { 20%, 45% { transform: scaleX(-1); } 55%, 100% { transform: none; } }
         .monster-wrap.a-walk { animation: aWalk 3s ease-in-out; }
-        @keyframes aWalk { 25% { transform: translateX(-55px); } 30% { transform: translateX(-55px) scaleX(-1); } 70% { transform: translateX(55px) scaleX(-1); } 75% { transform: translateX(55px); } }
+        @keyframes aWalk {
+            25% { transform: translateX(-55px); animation-timing-function: step-end; }
+            30% { transform: translateX(-55px) scaleX(-1); }
+            70% { transform: translateX(55px) scaleX(-1); animation-timing-function: step-end; }
+            75% { transform: translateX(55px); }
+        }
         .monster-wrap.a-wiggle { animation: wiggle .45s ease-in-out 2; }
         .monster-wrap.a-chomp { animation: aChomp .7s ease; }
         @keyframes aChomp { 15%, 55% { transform: scale(1.18, .84); } 35%, 75% { transform: scale(.9, 1.1); } }
@@ -273,8 +297,9 @@
         .mcard.done .mfront { background: var(--green-t); border-color: var(--green); color: var(--green-d); }
         .mcard.miss .mfront { border-color: var(--red); background: var(--red-t); }
 
-        /* ===== Fluent 3D 圖示 ===== */
+        /* ===== 本機原創圖示 ===== */
         .fe { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+        .item-icon { background: url(art/items.webp) no-repeat; background-size: 1300% 1300%; }
         .monster .fe, .acc .fe, .b-mon .fe, .monster-wrap .fe { width: 1em; height: 1em; vertical-align: bottom; }
         .tab .ico .fe { width: 1.7rem; height: 1.7rem; vertical-align: middle; }
         /* Q 版原創美術：圖已裁到貼邊，放大一點讓角色更有存在感 */
@@ -282,33 +307,20 @@
         .monster .fe.art, .b-mon .fe.art, .monster-wrap .fe.art { width: 1.15em; height: 1.15em; vertical-align: bottom; }
 
         /* ===== 場景（純 CSS，不用 SVG） ===== */
-        .scene { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 100%); }
-        .scene::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-            background:
-                radial-gradient(150px 150px at 90% -6%, rgba(255, 236, 150, .55), transparent 70%),
-                radial-gradient(34px 16px at 16% 9%, rgba(255,255,255,.95) 70%, transparent 72%),
-                radial-gradient(48px 20px at 23% 7%, rgba(255,255,255,.95) 70%, transparent 72%),
-                radial-gradient(30px 14px at 29% 10%, rgba(255,255,255,.95) 70%, transparent 72%),
-                radial-gradient(40px 16px at 72% 15%, rgba(255,255,255,.8) 70%, transparent 72%),
-                radial-gradient(54px 20px at 80% 13%, rgba(255,255,255,.8) 70%, transparent 72%);
-            animation: drift 18s ease-in-out infinite alternate; }
-        @keyframes drift { to { transform: translateX(22px); } }
-        .scene::after { content: ''; position: absolute; left: -15%; right: -15%; top: 250px; bottom: 0; pointer-events: none; z-index: 0;
-            border-radius: 50% 50% 0 0 / 70px 70px 0 0;
-            background: radial-gradient(ellipse 30% 26px at 50% 8px, rgba(0,0,0,.08), transparent 70%), linear-gradient(180deg, var(--ground) 0, var(--ground-d) 100%);
-            box-shadow: inset 0 6px 0 rgba(255,255,255,.35); }
-        .scene > * { position: relative; z-index: 1; }
-        .scene > .deco { position: absolute; }
-        .scene.dark #mon-bubble, .scene.dark .bubble { color: var(--ink); }
+        .scene { position: relative; overflow: hidden; background: linear-gradient(var(--ground), var(--ground-d)); }
+        .habitat { margin: -1.25rem -1.25rem 0; padding: 1.25rem 1.25rem .75rem; position: relative; isolation: isolate; }
+        .habitat::before { content: ''; position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(transparent 85%, var(--ground)), var(--landscape) center / 100% 100%, linear-gradient(var(--sky-a), var(--sky-b)); }
+        .habitat p { width: fit-content; max-width: 100%; margin: auto; border-radius: 1rem; padding: .2rem .65rem;
+            background: rgb(30 42 46 / 65%); color: white; }
+        body.night .habitat::before { filter: brightness(.75); }
+        body.night .scene { background: linear-gradient(var(--ground), var(--card) 65%); }
         .trail { border-radius: 26px; background: radial-gradient(circle at 2px 2px, rgba(36,51,31,.07) 1.5px, transparent 0) 0 0 / 20px 20px, linear-gradient(180deg, var(--rt) 0%, rgba(255,255,255,0) 100%); }
 
         /* ===== 競技場 ===== */
         .battle-field { position: relative; height: 290px; border-radius: 22px; overflow: hidden; border: 2px solid #b98a52;
-            background: radial-gradient(ellipse 30% 40% at 25% 60%, rgba(255,240,200,.7), transparent 70%), radial-gradient(ellipse 30% 40% at 75% 60%, rgba(255,240,200,.7), transparent 70%),
-                        linear-gradient(180deg, #fff3dc 0%, #ffe2b4 68%, transparent 68%),
-                        repeating-linear-gradient(90deg, #c99c62 0 38px, #b98a52 38px 40px); }
-        .battle-field::after { content: ''; position: absolute; left: 0; right: 0; top: 68%; height: 6px; background: #8b5e34; }
-        .battle-field .awning { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-radius: 0; z-index: 1; }
+            background: #e7dffa url(art/bg_castle.webp) center / 100% 100%; }
+        .battle-field .b-mon { z-index: 1; }
         .battle-field .vs { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-8deg); z-index: 1; font-weight: 900; font-size: 1.4rem; color: #fff;
             background: #ef5a5a; border: 3px solid #fff; border-radius: 12px; padding: .05rem .5rem; box-shadow: 0 3px 0 #c43d3d; }
         .announcer { position: relative; background: var(--paper); border: 2px dashed var(--pdash); border-radius: 14px; padding: .6rem .8rem .6rem 2.4rem; font-weight: 900; font-size: .9rem; min-height: 44px; }
@@ -322,7 +334,7 @@
         @keyframes lungeMe { 50% { transform: translateX(70px) rotate(8deg); } }
         .b-mon.lunge-foe { animation: lungeFoe .4s ease; }
         @keyframes lungeFoe { 50% { transform: translateX(-70px) rotate(-8deg); } }
-        .b-shadow { position: absolute; width: 90px; height: 14px; border-radius: 50%; background: rgba(36,51,31,.18); }
+        .b-shadow { position: absolute; width: 90px; height: 14px; border-radius: 50%; background: radial-gradient(ellipse, #41265180, transparent 72%); }
         .hp-card { position: absolute; width: 45%; background: var(--paper); border: 2px solid #b98a52; border-radius: 12px; padding: 5px 9px; z-index: 2; box-shadow: 0 3px 0 #b98a52; }
         .hp-card .bar { height: 10px !important; background: #ece4cf; }
         .hp-card .bar > i { background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.5) 10px 12px); }
@@ -345,7 +357,6 @@
 
         .float-heart { position: absolute; bottom: 40%; font-size: 1.6rem; pointer-events: none; animation: floatUp 1.3s ease-out forwards; }
         @keyframes floatUp { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-110px) scale(1.2); opacity: 0; } }
-        .deco { position: absolute; font-size: 1.6rem; opacity: .55; pointer-events: none; }
         .act { --oc: #58b947; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .6rem .2rem; border-radius: 18px; background: var(--card);
             border: 2px solid color-mix(in srgb, var(--oc) 35%, #fff); box-shadow: 0 4px 0 color-mix(in srgb, var(--oc) 30%, var(--track)); font-size: .78rem; font-weight: 900; transition: transform .08s, box-shadow .08s; }
         .act:nth-child(4n+2) { --oc: #3b9ae1; }
@@ -392,14 +403,12 @@
         .bar > i::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.4); }
 
         /* ===== 探險島地圖 ===== */
-        .isle { position: relative; border-radius: 30px; overflow: hidden; background: #bfe6f5; border: 2px solid #9fd3e8;
-            background-image: radial-gradient(circle at 12% 8%, rgba(255,255,255,.55) 0 3px, transparent 4px), radial-gradient(circle at 80% 30%, rgba(255,255,255,.45) 0 2px, transparent 3px);
-            background-size: 46px 38px, 58px 52px; }
-        .isle-land { position: absolute; inset: 16px 12px; border-radius: 44% 56% 40% 60% / 7% 5% 8% 6%; background: var(--rt);
-            box-shadow: 0 0 0 9px #f4e5bd, 0 0 0 12px rgba(255,255,255,.6); }
-        .isle-land::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 2px 2px, rgba(36,51,31,.06) 1.5px, transparent 0) 0 0 / 18px 18px; }
+        .isle { position: relative; border-radius: 30px; overflow: hidden; border: 2px solid #9fd3e8;
+            background: var(--rt) url(art/bg_island.webp) center / 100% 100%;
+            box-shadow: inset 0 0 0 3px #ffffff60, 0 4px 0 #46788844; }
+        .isle::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse, var(--rt), transparent 76%); opacity: .55; }
         .isle svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-        .isle-deco { position: absolute; transform: translate(-50%, -50%); font-size: 1.3rem; opacity: .75; pointer-events: none; }
         .isle-paw { position: absolute; font-size: 1rem; opacity: .6; pointer-events: none; }
         .spot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; z-index: 2; }
         .spot-ico { position: relative; width: 64px; height: 64px; display: grid; place-items: center; font-size: 2.2rem; background: var(--card); border-radius: 22px;
@@ -600,6 +609,7 @@
     </style>
     <!-- Tailwind 工具類別：由 CLI 預先產生的靜態檔（不再依賴 cdn.tailwindcss.com），改了 class 之後要重新產生 -->
     <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="art.css">
 </head>
 <body>
 
@@ -827,12 +837,12 @@ const FOODS = [
 ];
 
 const BGS = [
-    { id: 'meadow', name: '青青草地', price: 0,   a: '#cdeeff', b: '#f4fbff', g: '#a9db8b', gd: '#7fc364', deco: ['🌼', '🌿', '🌷', '🍀'] },
-    { id: 'beach',  name: '陽光海灘', price: 80,  a: '#9fe0f5', b: '#e9f9ff', g: '#f6dfa4', gd: '#e9c578', deco: ['🐚', '🌴', '🦀', '⛱️'] },
-    { id: 'candy',  name: '糖果屋',   price: 100, a: '#ffd6e7', b: '#fff3f8', g: '#ffb3d1', gd: '#f58fb9', deco: ['🍭', '🍬', '🧁', '🍩'] },
-    { id: 'snow',   name: '雪之國',   price: 120, a: '#cfe6ff', b: '#f5fbff', g: '#ffffff', gd: '#dcecfb', deco: ['❄️', '⛄', '🎄', '✨'] },
-    { id: 'night',  name: '夢幻星空', price: 150, a: '#1f2257', b: '#5a4aa8', g: '#3d357f', gd: '#2a2462', deco: ['⭐', '🌙', '✨', '🪐'], dark: true },
-    { id: 'castle', name: '王者城堡', price: 200, a: '#d9ccff', b: '#f6f2ff', g: '#b9a6f2', gd: '#977fe0', deco: ['🏰', '🚩', '💎', '🗡️'] }
+    { id: 'meadow', name: '青青草地', price: 0,   a: '#cdeeff', b: '#f4fbff', g: '#a9db8b', gd: '#7fc364' },
+    { id: 'beach',  name: '陽光海灘', price: 80,  a: '#9fe0f5', b: '#e9f9ff', g: '#f6dfa4', gd: '#e9c578' },
+    { id: 'candy',  name: '糖果屋',   price: 100, a: '#ffd6e7', b: '#fff3f8', g: '#ffb3d1', gd: '#f58fb9' },
+    { id: 'snow',   name: '雪之國',   price: 120, a: '#cfe6ff', b: '#f5fbff', g: '#ffffff', gd: '#dcecfb' },
+    { id: 'night',  name: '夢幻星空', price: 150, a: '#1f2257', b: '#5a4aa8', g: '#3d357f', gd: '#2a2462' },
+    { id: 'castle', name: '王者城堡', price: 200, a: '#d9ccff', b: '#f6f2ff', g: '#b9a6f2', gd: '#977fe0' }
 ];
 
 const SHOP = [
@@ -1147,80 +1157,110 @@ const isFinePointer = () => window.matchMedia('(pointer: fine)').matches;
 // 只在使用者點過畫面後才震動，避免瀏覽器擋下並報錯
 const buzz = ms => { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(ms); };
 
-const FLUENT = {"⏰":"Alarm clock|alarm_clock","⏱":"Stopwatch|stopwatch","☁️":"Cloud|cloud","☕":"Hot beverage|hot_beverage","♨️":"Hot springs|hot_springs","⚔️":"Crossed swords|crossed_swords","⚖️":"Balance scale|balance_scale","⚙️":"Gear|gear","⚠️":"Warning|warning","⚡":"High voltage|high_voltage","⚾":"Baseball|baseball","⛄":"Snowman without snow|snowman_without_snow","⛰️":"Mountain|mountain","⛱️":"Umbrella on ground|umbrella_on_ground","✈️":"Airplane|airplane","✏️":"Pencil|pencil","✨":"Sparkles|sparkles","❄️":"Snowflake|snowflake","❌":"Cross mark|cross_mark","❓":"Red question mark|red_question_mark","❤️":"Red heart|red_heart","⬆️":"Up arrow|up_arrow","⬇️":"Down arrow|down_arrow","⬜":"White large square|white_large_square","⭐":"Star|star","🃏":"Joker|joker","🌈":"Rainbow|rainbow","🌋":"Volcano|volcano","🌙":"Crescent moon|crescent_moon","🌪️":"Tornado|tornado","🌱":"Seedling|seedling","🌲":"Evergreen tree|evergreen_tree","🌳":"Deciduous tree|deciduous_tree","🌴":"Palm tree|palm_tree","🌷":"Tulip|tulip","🌸":"Cherry blossom|cherry_blossom","🌼":"Blossom|blossom","🌾":"Sheaf of rice|sheaf_of_rice","🌿":"Herb|herb","🍀":"Four leaf clover|four_leaf_clover","🍃":"Leaf fluttering in wind|leaf_fluttering_in_wind","🍄":"Mushroom|mushroom","🍎":"Red apple|red_apple","🍖":"Meat on bone|meat_on_bone","🍩":"Doughnut|doughnut","🍬":"Candy|candy","🍭":"Lollipop|lollipop","🍰":"Shortcake|shortcake","🍽️":"Fork and knife|fork_and_knife","🎀":"Ribbon|ribbon","🎃":"Jack-o-lantern|jack-o-lantern","🎄":"Christmas tree|christmas_tree","🎉":"Party popper|party_popper","🎓":"Graduation cap|graduation_cap","🎤":"Microphone|microphone","🎧":"Headphone|headphone","🎨":"Artist palette|artist_palette","🎩":"Top hat|top_hat","🎫":"Ticket|ticket","🎬":"Clapper board|clapper_board","🎮":"Video game|video_game","🎵":"Musical note|musical_note","🏅":"Sports medal|sports_medal","🏆":"Trophy|trophy","🏋️":"!Person lifting weights|person_lifting_weights","🏔️":"Snow-capped mountain|snow-capped_mountain","🏖️":"Beach with umbrella|beach_with_umbrella","🏙️":"Cityscape|cityscape","🏛️":"Classical building|classical_building","🏡":"House with garden|house_with_garden","🏥":"Hospital|hospital","🏦":"Bank|bank","🏨":"Hotel|hotel","🏯":"Japanese castle|japanese_castle","🐇":"Rabbit|rabbit","🐈":"Cat|cat","🐉":"Dragon|dragon","🐊":"Crocodile|crocodile","🐌":"Snail|snail","🐗":"Boar|boar","🐙":"Octopus|octopus","🐚":"Spiral shell|spiral_shell","🐛":"Bug|bug","🐞":"Lady beetle|lady_beetle","🐟":"Fish|fish","🐢":"Turtle|turtle","🐣":"Hatching chick|hatching_chick","🐦":"Bird|bird","🐧":"Penguin|penguin","🐬":"Dolphin|dolphin","🐭":"Mouse face|mouse_face","🐰":"Rabbit face|rabbit_face","🐱":"Cat face|cat_face","🐲":"Dragon face|dragon_face","🐳":"Spouting whale|spouting_whale","🐺":"Wolf|wolf","🐻":"Bear|bear","🐾":"Paw prints|paw_prints","👀":"Eyes|eyes","👂":"!Ear|ear","👉":"!Backhand index pointing right|backhand_index_pointing_right","👊":"!Oncoming fist|oncoming_fist","👋":"!Waving hand|waving_hand","👑":"Crown|crown","👓":"Glasses|glasses","👕":"T-shirt|t-shirt","👗":"Dress|dress","👻":"Ghost|ghost","👾":"Alien monster|alien_monster","💇":"!Person getting haircut|person_getting_haircut","💎":"Gem stone|gem_stone","💕":"Two hearts|two_hearts","💗":"Growing heart|growing_heart","💚":"Green heart|green_heart","💞":"Revolving hearts|revolving_hearts","💤":"Zzz|zzz","💥":"Collision|collision","💦":"Sweat droplets|sweat_droplets","💧":"Droplet|droplet","💪":"!Flexed biceps|flexed_biceps","💫":"Dizzy|dizzy","💬":"Speech balloon|speech_balloon","💭":"Thought balloon|thought_balloon","💰":"Money bag|money_bag","💼":"Briefcase|briefcase","📅":"Calendar|calendar","📍":"Round pushpin|round_pushpin","📏":"Straight ruler|straight_ruler","📒":"Ledger|ledger","📓":"Notebook|notebook","📔":"Notebook with decorative cover|notebook_with_decorative_cover","📕":"Closed book|closed_book","📖":"Open book|open_book","📗":"Green book|green_book","📘":"Blue book|blue_book","📙":"Orange book|orange_book","📚":"Books|books","📞":"Telephone receiver|telephone_receiver","📮":"Postbox|postbox","📱":"Mobile phone|mobile_phone","🔁":"Repeat button|repeat_button","🔄":"Counterclockwise arrows button|counterclockwise_arrows_button","🔊":"Speaker high volume|speaker_high_volume","🔑":"Key|key","🔔":"Bell|bell","🔥":"Fire|fire","🔧":"Wrench|wrench","🔬":"Microscope|microscope","🕶️":"Sunglasses|sunglasses","🕸️":"Spider web|spider_web","🖼️":"Framed picture|framed_picture","🗂️":"Card index dividers|card_index_dividers","🗑️":"Wastebasket|wastebasket","🗓️":"Spiral calendar|spiral_calendar","🗡️":"Dagger|dagger","🗣️":"Speaking head|speaking_head","🗺️":"World map|world_map","😊":"Smiling face with smiling eyes|smiling_face_with_smiling_eyes","😢":"Crying face|crying_face","😣":"Persevering face|persevering_face","😵‍💫":"Face with spiral eyes|face_with_spiral_eyes","🚆":"Train|train","🚕":"Taxi|taxi","🛍️":"Shopping bags|shopping_bags","🛡️":"Shield|shield","🟩":"Green square|green_square","🤍":"White heart|white_heart","🤖":"Robot|robot","🤚":"!Raised back of hand|raised_back_of_hand","🤡":"Clown face|clown_face","🥇":"1st place medal|1st_place_medal","🥚":"Egg|egg","🥦":"Broccoli|broccoli","🦀":"Crab|crab","🦁":"Lion|lion","🦄":"Unicorn|unicorn","🦅":"Eagle|eagle","🦈":"Shark|shark","🦉":"Owl|owl","🦊":"Fox|fox","🦋":"Butterfly|butterfly","🦎":"Lizard|lizard","🦑":"Squid|squid","🦕":"Sauropod|sauropod","🦖":"T-rex|t-rex","🦚":"Peacock|peacock","🦜":"Parrot|parrot","🦝":"Raccoon|raccoon","🦠":"Microbe|microbe","🦩":"Flamingo|flamingo","🧁":"Birthday cake|birthday_cake","🧢":"Billed cap|billed_cap","🧣":"Scarf|scarf","🧩":"Puzzle piece|puzzle_piece","🧭":"Compass|compass","🧺":"Basket|basket","🩹":"Adhesive bandage|adhesive_bandage","🪐":"Ringed planet|ringed_planet","🪙":"Coin|coin","🪨":"Rock|rock","🫧":"Bubbles|bubbles","🅰️":"A button blood type|a_button_blood_type","🎯":"Bullseye|bullseye","🎾":"Tennis|tennis","🏠":"House|house","🏰":"Castle|castle","💡":"Light bulb|light_bulb","🔍":"Magnifying glass tilted left|magnifying_glass_tilted_left","🔒":"Locked|locked","🔓":"Unlocked|unlocked","😋":"Face savoring food|face_savoring_food","😵":"Knocked-out face|knocked-out_face","🚩":"Triangular flag|triangular_flag","🛒":"Shopping cart|shopping_cart","🥺":"Pleading face|pleading_face"};
-
-// ============================================================
-// 美術：把 emoji 換成 Microsoft Fluent Emoji 3D 圖示（MIT 授權，PNG）
-// 載入失敗時自動退回原本的 emoji 文字
-// ============================================================
-const FLUENT_CDN = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
-
-// Q 版原創美術（art/*.webp）：怪獸 24 張 + 魔王 20 張
-// 每張圖配一個私用區字元當代號，走跟 Fluent 圖示同一條替換流程；圖檔載入失敗時退回原本的 emoji
+// 角色以私用區字元識別，避免同一個符號無法區分進化型態。
 const ART = {};
 function artChar(file, fallback) {
     const ch = String.fromCodePoint(0xE000 + Object.keys(ART).length);
     ART[ch] = { src: `art/${file}.webp`, fb: fallback };
-    FLUENT[ch] = '@';
     return ch;
 }
 SPECIES.forEach(s => s.forms.forEach((f, i) => { f.e = artChar(`sp_${s.id}_${i + 1}`, f.e); }));
 REGIONS.forEach(r => { r.boss = artChar(`boss_${r.id}`, r.boss); });
 SPECIES.forEach(s => Object.entries(s.alt).forEach(([b, f]) => { f.e = artChar(`sp_${s.id}_${b}`, f.e); }));
 
-function fluentUrl(e) {
-    if (ART[e]) return ART[e].src;
-    const v = FLUENT[e] || FLUENT[e + '️'] || FLUENT[e.replace(/️/g, '')];
-    if (!v) return null;
-    const skin = v[0] === '!';
-    const [folder, slug] = (skin ? v.slice(1) : v).split('|');
-    return `${FLUENT_CDN}${encodeURIComponent(folder)}/${skin ? 'Default/' : ''}3D/${slug}_3d${skin ? '_default' : ''}.png`;
-}
-const FLUENT_RE = new RegExp('(' + Object.keys(FLUENT)
-    .flatMap(k => [k, k.replace(/️/g, '')])
-    .filter((k, i, a) => k && a.indexOf(k) === i)
+const UI_ICONS = {
+    '🏠': 'home', '🗺': 'map', '📖': 'dex', '💬': 'chat', '⚙': 'me',
+    '🍎': 'food', '🤚': 'pet', '🎾': 'play', '👕': 'wear'
+};
+const CREATURE_ICONS = {
+    '🐇': 'sp_bunny_2', '🐈': 'sp_cat_2', '🐉': 'sp_dragon_3', '🐊': 'sp_dino_1',
+    '🐌': 'boss_transit', '🐗': 'boss_daily', '🐙': 'boss_game', '🐛': 'sp_bug_1',
+    '🐞': 'sp_bug_2', '🐟': 'sp_sea_1', '🐣': 'sp_bird_1', '🐦': 'sp_bird_2',
+    '🐧': 'boss_nature', '🐬': 'sp_sea_2', '🐭': 'boss_home', '🐰': 'sp_bunny_1',
+    '🐱': 'sp_cat_1', '🐲': 'sp_dragon_2', '🐳': 'sp_sea_3', '🐺': 'sp_wolf_1',
+    '🐻': 'boss_food', '👻': 'sp_ghost_1', '👾': 'sp_ghost_3', '🤖': 'boss_tech',
+    '🤡': 'boss_fun', '🦀': 'boss_travel', '🦁': 'sp_cat_3', '🦄': 'sp_bunny_3',
+    '🦅': 'sp_bird_3', '🦈': 'sp_sea_battle', '🦉': 'boss_school', '🦊': 'sp_fox_1',
+    '🦋': 'sp_bug_3', '🦎': 'sp_dragon_1', '🦑': 'boss_science', '🦕': 'sp_dino_2',
+    '🦖': 'sp_dino_3', '🦚': 'boss_art', '🦜': 'boss_social', '🦝': 'boss_shop',
+    '🦠': 'boss_health', '🦩': 'boss_fashion'
+};
+// art/items.webp 每列 13 格，依圖片順序排列。以空格分隔，保留組合字元。
+const ICON_COLUMNS = 13;
+const ITEM_ICONS = new Map([
+    '⏰ ⏱ ☁ ☕ ♨ ⚔ ⚖ ⚠ ⚡ ⚾ ⛄ ⛰ ⛱',
+    '✈ ✏ ✨ ❄ ❌ ❓ ❤ ⬆ ⬇ ⬜ ⭐ 🃏 🌈',
+    '🌋 🌙 🌪 🌱 🌲 🌳 🌴 🌷 🌸 🌼 🌾 🌿 🍀',
+    '🍃 🍄 🍖 🍩 🍬 🍭 🍰 🍽 🎀 🎃 🎄 🎉 🎓',
+    '🎤 🎧 🎨 🎩 🎫 🎬 🎮 🎵 🏅 🏆 🏋 🏔 🏖',
+    '🏙 🏛 🏡 🏥 🏦 🏨 🏯 🐚 🐢 🐾 👀 👂 👉',
+    '👊 👋 👑 👓 👗 💇 💎 💕 💗 💚 💞 💤 💥',
+    '💦 💧 💪 💫 💭 💰 💼 📅 📍 📏 📒 📓 📔',
+    '📕 📗 📘 📙 📚 📞 📮 📱 🔁 🔄 🔊 🔑 🔔',
+    '🔥 🔧 🔬 🕶 🕸 🖼 🗂 🗑 🗓 🗡 🗣 😊 😢',
+    '😣 😵‍💫 🚆 🚕 🛍 🛡 🟩 🤍 🥇 🥚 🥦 🧁 🧢',
+    '🧣 🧩 🧭 🧺 🩹 🪐 🪙 🪨 🫧 🅰 🎯 🏰 💡',
+    '🔍 🔒 🔓 😋 😵 🚩 🛒 🥺'
+].join(' ').split(' ').map((key, i) => [key, i]));
+const ICON_RE = new RegExp('(' + [...Object.keys(ART), ...Object.keys(UI_ICONS), ...Object.keys(CREATURE_ICONS), ...ITEM_ICONS.keys()]
     .sort((a, b) => b.length - a.length)
     .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\uFE0F?')
     .join('|') + ')', 'gu');
-const FLUENT_TEST = new RegExp(FLUENT_RE.source, 'u');
-const FLUENT_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'NOSCRIPT']);
-let fluentOn = true;
+const ICON_TEST = new RegExp(ICON_RE.source, 'u');
+const ICON_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'NOSCRIPT']);
 
-function fluentImg(e) {
+function makeIcon(e) {
+    const key = e.replace(/️/g, '');
+    const tile = ITEM_ICONS.get(key);
+    if (tile !== undefined) {
+        const icon = document.createElement('span');
+        icon.className = 'fe item-icon';
+        icon.setAttribute('role', 'img');
+        icon.setAttribute('aria-label', e);
+        const step = 100 / (ICON_COLUMNS - 1);
+        icon.style.backgroundPosition = `${tile % ICON_COLUMNS * step}% ${Math.floor(tile / ICON_COLUMNS) * step}%`;
+        return icon;
+    }
     const img = document.createElement('img');
-    const art = ART[e];
+    const art = ART[key];
     img.className = art ? 'fe art' : 'fe';
     img.alt = art ? art.fb : e;
     img.draggable = false;
     img.decoding = 'async';
-    img.src = fluentUrl(e);
-    img.onerror = () => img.replaceWith(art ? fluentImg(art.fb) : document.createTextNode(e));
+    img.src = art?.src || `art/${CREATURE_ICONS[key] || 'ui_' + UI_ICONS[key]}.webp`;
+    img.onerror = () => {
+        // 離線時保留文字，避免 MutationObserver 重複載入同一張圖。
+        const fallback = document.createElement('span');
+        fallback.className = 'no-fe';
+        fallback.textContent = img.alt;
+        img.replaceWith(fallback);
+    };
     return img;
 }
 
-function fluentify(root) {
-    if (!fluentOn || !root) return;
-    if (root.nodeType === 3) { fluentText(root); return; }
-    if (root.nodeType !== 1 || FLUENT_SKIP.has(root.nodeName) || root.closest?.('.no-fe')) return;
+function replaceIcons(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { replaceIconText(root); return; }
+    if (root.nodeType !== 1 || ICON_SKIP.has(root.nodeName) || root.closest?.('.no-fe')) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode: n => (n.parentElement && !FLUENT_SKIP.has(n.parentElement.nodeName) && !n.parentElement.closest('.no-fe') && FLUENT_TEST.test(n.data)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+        acceptNode: n => (n.parentElement && !ICON_SKIP.has(n.parentElement.nodeName) && !n.parentElement.closest('.no-fe') && ICON_TEST.test(n.data)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
     });
     const list = [];
     while (walker.nextNode()) list.push(walker.currentNode);
-    list.forEach(fluentText);
+    list.forEach(replaceIconText);
 }
 
-function fluentText(node) {
+function replaceIconText(node) {
     const p = node.parentElement;
-    if (!p || FLUENT_SKIP.has(p.nodeName) || p.closest('.no-fe')) return;
+    if (!p || ICON_SKIP.has(p.nodeName) || p.closest('.no-fe')) return;
     const text = node.data;
-    if (!FLUENT_TEST.test(text)) return;
-    FLUENT_RE.lastIndex = 0;
+    if (!ICON_TEST.test(text)) return;
+    ICON_RE.lastIndex = 0;
     const frag = document.createDocumentFragment();
     let last = 0, m;
-    while ((m = FLUENT_RE.exec(text))) {
+    while ((m = ICON_RE.exec(text))) {
         if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-        frag.appendChild(fluentUrl(m[0]) ? fluentImg(m[0]) : document.createTextNode(m[0]));
+        frag.appendChild(makeIcon(m[0]));
         last = m.index + m[0].length;
     }
     if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
@@ -1228,16 +1268,15 @@ function fluentText(node) {
 }
 
 new MutationObserver(muts => {
-    if (!fluentOn) return;
     for (const mu of muts) {
-        if (mu.type === 'characterData') fluentText(mu.target);
-        else mu.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList?.contains('fe')) return; fluentify(n); });
+        if (mu.type === 'characterData') replaceIconText(mu.target);
+        else mu.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList?.contains('fe')) return; replaceIcons(n); });
     }
 }).observe(document.body, { childList: true, subtree: true, characterData: true });
-fluentify(document.body);
+replaceIcons(document.body);
 
 function toast(msg, type = 'info', ms = 2600) {
-    const color = { info: ['#fff', 'var(--ink)'], good: ['#d7f2cf', 'var(--green-d)'], bad: ['#fbdcdc', 'var(--red-d)'], gold: ['#fff1c2', '#8a6500'] }[type];
+    const color = { info: ['var(--card)', 'var(--ink)'], good: ['var(--green-t)', 'var(--green-d)'], bad: ['var(--red-t)', 'var(--red-d)'], gold: ['#fff1c2', '#8a6500'] }[type];
     const el = document.createElement('div');
     el.className = 'toast card px-4 py-3 text-sm font-black shadow-lg pointer-events-auto w-full text-center';
     el.style.background = color[0]; el.style.color = color[1];
@@ -1340,7 +1379,7 @@ function applyTheme() {
     const night = isNightTheme();
     if (document.body.classList.contains('night') === night) return;
     document.body.classList.toggle('night', night);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#1c2219' : '#eaf6e4');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#1c2219' : '#e8f6ef');
 }
 
 // ---------- 複習提醒：App 圖示上的數字，以及（支援的瀏覽器）背景通知 ----------
@@ -1576,50 +1615,127 @@ function addMonsterXP(n, m = activeMon()) {
 function emojiStyle(m) { return m?.shiny ? 'filter:hue-rotate(150deg) saturate(1.4);' : ''; }
 function eggStyle(sp) { return `filter:hue-rotate(${sp.hue}deg) saturate(${sp.rare ? 2 : 1.3});`; }
 
-// 配件錨點（單位：圖片邊長的 %），每族 3 個型態：
-// [眼睛中心 x, y, 雙眼外緣寬度, 臉的傾斜角度, 頭頂 x, y, 頭寬]
+// 順序為初階、二階、智慧、守護、戰鬥。座標和長度皆是圖片邊長的百分比。
+// [眼睛中心 x,y, 瞳距（側臉為單鏡片寬）, 角度, 帽沿 x,y, 頭寬, 頸部 x,y, 圍巾寬, 側臉?]
 const ACC_POS = {
-    dragon: [[48, 51, 42, 8, 45, 24, 60], [34, 36, 33, 5, 35, 18, 40], [38, 34, 23, 0, 38, 21, 28]],
-    sea:    [[37, 65, 44, 6, 42, 33, 60], [38, 36, 40, 11, 40, 13, 55], [32, 58, 34, 4, 43, 31, 50]],
-    cat:    [[43, 49, 46, 15, 44, 16, 55], [29, 45, 35, 3, 27, 22, 38], [35, 42, 28, 0, 37, 10, 40]],
-    bird:   [[44, 51, 38, 7, 44, 26, 60], [42, 48, 35, 11, 38, 27, 50], [37, 40, 26, 0, 36, 26, 38]],
-    bunny:  [[36, 60, 39, 7, 33, 35, 55], [30, 45, 31, 3, 30, 26, 42], [34, 52, 27, 3, 33, 28, 36]],
-    bug:    [[37, 49, 42, 2, 36, 23, 62], [36, 52, 40, 10, 38, 22, 50], [37, 46, 24, 4, 38, 30, 34]],
-    dino:   [[43, 42, 44, 6, 45, 16, 65], [29, 29, 30, 13, 30, 10, 42], [40, 30, 26, 8, 37, 11, 40]],
-    ghost:  [[43, 50, 38, 12, 46, 23, 60], [43, 53, 34, 9, 50, 17, 60], [41, 38, 32, 0, 40, 18, 50]],
-    fox:    [[36, 57, 42, 2, 33, 27, 55], [33, 56, 34, 3, 30, 30, 44], [35, 56, 24, 5, 34, 38, 30]],
-    wolf:   [[39, 52, 38, 0, 38, 25, 55], [35, 30, 30, 8, 38, 13, 40], [26, 37, 26, 0, 28, 17, 36]]
+    dragon: [
+        [42.5, 41.2, 28.5, 8, 45.5, 19.5, 55.5, 41.8, 63, 38.2],
+        [30.5, 23.2, 12, 0, 38.8, 14.2, 31.5, 38, 42.7, 22.5, true],
+        [45.5, 26.2, 11.2, 0, 47.8, 18, 29.2, 48.5, 48.7, 27, true],
+        [49.3, 30, 11.2, -4, 53.7, 21.7, 27, 56.7, 47.2, 21, true],
+        [22.3, 26.2, 9.7, -8, 26.8, 18, 30, 30.5, 50.2, 22.5, true]
+    ],
+    sea: [
+        [32, 49.5, 30, 7, 36.5, 30, 50.2, 39.5, 74, 34.5],
+        [34.3, 25.5, 14.2, 0, 37.3, 10.5, 36.7, 47, 42.7, 25.5, true],
+        [40.3, 48, 13.5, 5, 32.8, 29.2, 48, 52.2, 67.5, 27, true],
+        [35, 42, 14.2, 0, 35, 27.7, 43.5, 51.5, 63.7, 26.2, true],
+        [36.5, 32.2, 15, 0, 35, 18, 42, 50, 64.5, 28.5, true]
+    ],
+    cat: [
+        [37.3, 37.5, 24, 13, 43.3, 18.7, 50.2, 41, 60.7, 32.2],
+        [34.3, 41.2, 20.2, -16, 29.8, 26.2, 41.2, 38, 60, 27.7],
+        [40.3, 31.5, 15, 0, 41, 18.7, 32.2, 40.3, 54.7, 27],
+        [43.3, 33.7, 18, 13, 47.8, 20.2, 36.7, 45.5, 54, 22.5],
+        [26.8, 35.2, 20.2, -10, 28.3, 21, 34.5, 39.5, 67.5, 28.5]
+    ],
+    bird: [
+        [46.3, 34.5, 26.2, 13, 50, 16.5, 48.7, 47.8, 55.5, 30.7],
+        [39.5, 30.7, 15.7, 14, 44, 22.5, 33, 41, 51, 22.5],
+        [49.3, 18, 12, 0, 50.7, 9, 25.5, 49.3, 39, 25.5, true],
+        [44.8, 23.2, 10.5, 0, 45.5, 13.5, 25.5, 43.3, 41.2, 18, true],
+        [29.8, 57, 12.7, -13, 30.5, 39.7, 31.5, 33.5, 72, 18, true]
+    ],
+    bunny: [
+        [44, 41.2, 25.5, 16, 46.3, 21.7, 53.2, 42.5, 63, 32.2],
+        [26.8, 38.2, 21, -2, 29.8, 24.7, 39, 30.5, 57.7, 27.7],
+        [38.8, 31.5, 16.5, 3, 44, 20, 29.2, 42.5, 54, 20.2],
+        [34.3, 39, 18, 14, 37.3, 25.5, 36, 34.3, 57.7, 22.5],
+        [38.8, 44.2, 20.2, 15, 41, 30.7, 37.5, 39.5, 60.7, 22.5]
+    ],
+    bug: [
+        [37.3, 43.5, 26.2, 13, 39.5, 18.7, 51.7, 37.3, 67.5, 35.2],
+        [25.3, 51.7, 27, 12, 29, 34.5, 45.7, 29.8, 73.5, 30.7],
+        [44.8, 42.7, 17.2, 6, 47, 32.2, 29.2, 44.8, 58.5, 18.7],
+        [43.3, 39.7, 20.2, 17, 47.8, 26.2, 36, 43.3, 58.5, 24],
+        [33.5, 58.5, 24.7, -9, 38, 39, 50.2, 36.5, 75.7, 27]
+    ],
+    dino: [
+        [41.8, 30.7, 27.7, 20, 44, 16, 45, 42.5, 63.7, 33.7],
+        [23, 13.5, 15, 12, 24.5, 6, 26.2, 21.5, 36.7, 20.2],
+        [32.8, 24.7, 13.5, -5, 34.3, 13.5, 34.5, 45.5, 55.5, 28.5, true],
+        [33.5, 52.5, 12.7, -7, 42, 41, 25, 38, 72, 24, true],
+        [31.3, 22.5, 13.5, -7, 32, 12.7, 29.2, 38, 54, 20.2, true]
+    ],
+    ghost: [
+        [44, 38.2, 24.7, 15, 47, 21.7, 49.5, 42.5, 59.2, 32.2],
+        [36.5, 38.2, 21.7, 14, 40.3, 19.5, 48, 36.5, 59.2, 31.5],
+        [41.8, 37.5, 21.7, 12, 45.5, 18, 44.2, 41, 55.5, 30.7],
+        [39.5, 35.2, 21, 10, 42.5, 21.7, 41.2, 40.3, 54, 25.5],
+        [40.3, 38.2, 16.5, 12, 43.3, 21.7, 39, 38, 57, 26.2]
+    ],
+    fox: [
+        [51.5, 51.7, 21, 15, 57.5, 31.5, 42.7, 51.5, 70.5, 27],
+        [22.3, 36.7, 15.7, 8, 23.8, 26.2, 30.7, 23, 54, 21],
+        [51.5, 40.5, 12.7, 0, 51.5, 30.7, 24.7, 51.5, 54.7, 16.5],
+        [32, 33.7, 17.2, -16, 30.5, 21, 30, 31.3, 50.2, 21],
+        [22.3, 48.7, 15.7, -12, 21.5, 37.5, 30, 26, 63.7, 20.2]
+    ],
+    wolf: [
+        [52.2, 45, 24, 16, 57.5, 25.5, 48, 52.2, 64.5, 32.2],
+        [31.3, 34.5, 17.2, -14, 30.5, 19.5, 33, 32, 53.2, 24.7],
+        [45.5, 33.7, 12.7, 0, 45.5, 23.2, 24.7, 45.5, 51, 18.7],
+        [56.7, 27, 12.7, -7, 59.7, 16.5, 26.2, 59, 39.7, 18],
+        [38, 46.5, 17.2, -15, 35.8, 31.5, 34.5, 42.5, 69.7, 21.7]
+    ]
 };
-// 每種配件的大小與擺法：s = 相對眼寬（臉部）或頭寬（頭部）的比例；up = 往上抬多少個自身高度；dx/dy = 以頭寬／眼寬為單位的位移
-// 分支最終型態的錨點（格式同上）
-const ACC_ALT = {
-    dragon: { guard: [41, 42, 30, 0, 42, 26, 38],  battle: [39, 47, 28, -5, 40, 31, 32] },
-    sea:    { guard: [24, 43, 32, 3, 27, 18, 42],  battle: [34, 54, 34, -6, 38, 31, 44] },
-    cat:    { guard: [34, 45, 34, 4, 37, 22, 46],  battle: [37, 49, 40, -4, 36, 26, 50] },
-    bird:   { guard: [41, 36, 32, -3, 42, 15, 44], battle: [32, 55, 26, -8, 36, 32, 36] },
-    bunny:  { guard: [41, 39, 28, 12, 44, 20, 40], battle: [41, 54, 32, -3, 42, 32, 46] },
-    bug:    { guard: [35, 43, 32, 10, 41, 21, 46], battle: [47, 52, 34, -9, 55, 30, 44] },
-    dino:   { guard: [27, 45, 32, 0, 28, 24, 44],  battle: [26, 35, 36, -8, 33, 14, 44] },
-    ghost:  { guard: [36, 41, 32, 10, 40, 19, 46], battle: [42, 45, 36, 0, 42, 23, 44] },
-    fox:    { guard: [51, 44, 28, 0, 50, 22, 40],  battle: [34, 62, 26, 0, 36, 44, 34] },
-    wolf:   { guard: [39, 36, 26, -3, 39, 17, 34], battle: [39, 50, 28, 0, 37, 32, 38] }
-};
+// 帽飾寬、中心相對帽沿的上移量、左右位移，皆以頭寬為單位。
 const ACC_FIT = {
-    glasses: { s: 1.2 }, shades: { s: 1.2 }, scarf: { s: .8, dy: .55 },
-    crown: { s: .6, up: .38 }, tophat: { s: .7, up: .3 }, grad: { s: .8, up: .25 }, cap: { s: .8, up: .05 },
-    bow: { s: .5, up: .2 }, flower: { s: .4, up: .1, dx: .3 }, phones: { s: 1.1, up: -.3 }
+    crown: [.6, .17], tophat: [.68, .21], grad: [.78, .16],
+    cap: [.78, .14], bow: [.48, .04], flower: [.36, .02, .29]
 };
-// 分支型態的頭比較大、脖子比較低：圍巾往下、耳機放大（用離線合成圖逐一對過 16 個型態）
-const ACC_FIT_ALT = { scarf: { s: .8, dy: .82 }, phones: { s: 1.45, up: -.2 } };
+
 function accHTML(m, it, size, accSize) {
-    const br = branchOf(m), f = (br !== 'base' && ACC_FIT_ALT[it.id]) || ACC_FIT[it.id];
-    const p = br === 'base' ? ACC_POS[m.species]?.[formIdx(levelInfo(m).lv)] : ACC_ALT[m.species]?.[br];
-    if (!p || !f) return `<span class="acc ${it.slot}" style="font-size:${accSize}px">${it.emoji}</span>`;
-    const [ex, ey, ew, rot, hx, hy, hw] = p, k = size * 1.15 / 100, isFace = it.slot === 'face';
-    const fs = (isFace ? ew : hw) * k * f.s;
-    const x = isFace ? ex : hx + (f.dx || 0) * hw;
-    const y = isFace ? ey + (f.dy || 0) * ew : hy - (f.up || 0) * fs / k;
-    return `<span class="acc fit" style="font-size:${fs.toFixed(1)}px;left:${x.toFixed(1)}%;top:calc(${y.toFixed(1)}% - .5em)"><span style="display:inline-block;rotate:${(isFace ? rot : rot * .6).toFixed(0)}deg">${it.emoji}</span></span>`;
+    const branch = branchOf(m);
+    const idx = branch === 'guard' ? 3 : branch === 'battle' ? 4 : formIdx(levelInfo(m).lv);
+    const pos = ACC_POS[m.species]?.[idx];
+    const fallback = `<span class="acc ${it.slot}" style="font-size:${accSize}px">${it.emoji}</span>`;
+    if (!pos) return fallback;
+    const [ex, ey, gap, angle, hx, hy, head, nx, ny, neck, profile] = pos;
+    function place(x, y, width, rotation, content) {
+        const px = width * size * 1.15 / 100;
+        return `<span class="acc fit" style="font-size:${px.toFixed(2)}px;left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${rotation}deg)">${content}</span>`;
+    }
+    if (it.id === 'glasses' || it.id === 'shades') {
+        // 佩戴時使用透光鏡片，兩片中心距離為 1em。側臉只畫一片。
+        const lens = '<i></i>';
+        const darkEyes = (m.species === 'wolf' && (idx === 2 || idx === 4)) || (m.species === 'dragon' && idx === 4);
+        const tint = it.id === 'shades' && darkEyes ? ' light-tint' : '';
+        const frame = `<span class="eyewear ${it.id}${tint}" role="img" aria-label="${it.name}">${lens}${profile ? '' : lens}</span>`;
+        return place(ex, ey, gap, angle, frame);
+    }
+    if (it.id === 'scarf') return place(nx, ny + neck * .23, neck, 0, it.emoji);
+    const withFrames = m.face === 'glasses' || m.face === 'shades';
+    if (it.id === 'phones') {
+        // 耳罩避開眼角，頭帶高度依頭型調整。
+        const slim = withFrames && !profile;
+        const width = slim ? Math.max(head * 1.1, gap * 2.56) : Math.min(Math.max(head * 1.1, gap * 2.48), ex * 2 + 5);
+        const arch = Math.max((ey - hy + head * .2) / width, slim ? .395 : 0);
+        const phones = `<span class="headset${slim ? ' slim' : ''}" role="img" aria-label="${it.name}" style="--arch:${arch.toFixed(3)}em"><i></i></span>`;
+        return place(ex, ey, width, angle, phones);
+    }
+    if (!ACC_FIT[it.id]) return fallback;
+    const [scale, up, dx = 0] = ACC_FIT[it.id];
+    const x = hx + dx * head;
+    let y = hy - up * head;
+    if (withFrames) {
+        // 沿眼睛的傾角計算鏡框上緣，只抬高會碰到鏡框的帽飾。
+        const slope = Math.tan(angle * Math.PI / 180);
+        const rim = ey + (x - ex) * slope - gap * .5;
+        const brim = { flower: .52, grad: .42, crown: .47, tophat: .46 }[it.id] || .38;
+        y = Math.min(y, rim - scale * head * brim);
+    }
+    return place(x, y, scale * head, angle * .6, it.emoji);
 }
 
 function monsterHTML(size = 120, interactive = true, m = activeMon()) {
@@ -1629,9 +1745,10 @@ function monsterHTML(size = 120, interactive = true, m = activeMon()) {
     const accSize = Math.round(size * 0.42);
     return `<div class="text-center">
         <div class="monster-wrap${starsOf(m) >= 5 ? ' awake' : ''}" ${interactive ? 'onclick="pokeMonster(this)"' : ''} style="font-size:${size}px">
-            <span class="monster" style="${emojiStyle(m)}">${formOf(m).e}</span>
-            ${head ? accHTML(m, head, size, accSize) : ''}
-            ${face ? accHTML(m, face, size, accSize) : ''}
+            <span class="monster"><span style="${emojiStyle(m)}">${formOf(m).e}</span>
+                ${head ? accHTML(m, head, size, accSize) : ''}
+                ${face ? accHTML(m, face, size, accSize) : ''}
+            </span>
             ${m.shiny ? `<span class="acc" style="top:-10%;left:85%;font-size:${Math.round(size * .25)}px">✨</span>` : ''}
         </div>
         <div class="shadow" style="width:${Math.round(size * .6)}px"></div>
@@ -2159,15 +2276,17 @@ function giftModal(m) {
 }
 
 function starterModal() {
-    showModal(`<div class="card p-6 modal text-center award">
-        <span class="ribbon" style="--rb:#58b947">🗺️ 歡迎來到單字怪獸！</span>
+    const starters = SPECIES.filter(s => s.starter);
+    showModal(`<div class="card p-6 modal text-center award starter">
+        <div class="welcome" aria-hidden="true">${starters.map(s => `<img src="${ART[s.forms[0].e].src}" alt="">`).join('')}</div>
+        <span class="ribbon" style="--rb:#127660">歡迎來到單字怪獸！</span>
         <div class="text-2xl font-black mt-4">選擇你的第一個夥伴</div>
         <p class="text-sm mt-1 mb-4" style="color:var(--muted)">之後打敗魔王或在商店買蛋，還能孵出更多種族</p>
-        <div class="grid grid-cols-3 gap-2">${SPECIES.filter(s => s.starter).map(s => `
-            <button class="card p-3" style="background:color-mix(in srgb, ${s.color} 14%, var(--card));border-color:${s.color}55" onclick="pickStarter('${s.id}')">
+        <div class="grid grid-cols-3 gap-2">${starters.map(s => `
+            <button class="card partner" style="--species:${s.color}" onclick="pickStarter('${s.id}')">
                 <div class="text-5xl">${s.forms[0].e}</div>
                 <div class="font-black text-sm mt-2">${s.forms[0].n}</div>
-                <div class="text-xs" style="color:${s.color}">${s.type}</div>
+                <div class="text-xs" style="color:var(--muted)">${s.type}</div>
                 <div class="text-[10px] mt-1 whitespace-nowrap" style="letter-spacing:-1px">${s.forms.map(f => f.e).join('›')}</div>
             </button>`).join('')}</div>
     </div>`, { dismissable: false });
@@ -2508,7 +2627,6 @@ function renderHome() {
     const r = REGIONS[ri];
     const bg = BGS.find(b => b.id === S.bg) || BGS[0];
     const caught = Object.keys(S.dex).length;
-    const decoPos = [[6, 10], [84, 14], [10, 62], [86, 58]];
     // 下一站要去哪（首頁車票用）
     const nextStop = i => {
         const rr = REGIONS[i], p = prog(rr.id), k = p.stars.findIndex(x => x === 0);
@@ -2517,15 +2635,16 @@ function renderHome() {
     };
 
     $('tab-home').innerHTML = `
-    <div class="card p-5 mt-1 anim-in scene ${bg.dark ? 'dark' : ''}" style="--sky-a:${bg.a};--sky-b:${bg.b};--ground:${bg.g};--ground-d:${bg.gd}">
-        ${bg.deco.map((d, i) => `<span class="deco" style="left:${decoPos[i][0]}%;top:${decoPos[i][1]}%">${d}</span>`).join('')}
-        <div class="flex justify-center mb-3 relative"><div id="mon-bubble" class="bubble text-center max-w-[260px]">${esc(isSleeping() ? 'Zzz…（夜深了，牠睡著了。點一下可以叫醒）' : monsterSay())}</div></div>
-        <div id="mon-stage" class="py-2 relative select-none" style="touch-action:pan-y">
-            ${(S.placed || []).slice(0, FURN_MAX).map((id, i) => { const f = FURN.find(x => x.id === id); return f ? `<span class="furn" style="${FURN_POS[i]}">${f.e}</span>` : ''; }).join('')}
-            ${isSleeping() ? monsterHTML(130).replace(/class="monster-wrap( awake)?"/, 'class="monster-wrap$1 sleeping"') + '<span class="zzz">💤</span><span class="zzz">💤</span>' : monsterHTML(130)}
-            ${(v => v && !isSleeping() ? `<button class="visitor" onclick="pokeVisitor()" aria-label="${esc(v.name)}"><span style="${emojiStyle(v)}">${formOf(v).e}</span></button>` : '')(visitorMon())}
+    <div class="card p-5 mt-1 anim-in scene" style="--landscape:url(art/bg_${bg.id}.webp);--sky-a:${bg.a};--sky-b:${bg.b};--ground:${bg.g};--ground-d:${bg.gd}">
+        <div class="habitat">
+            <div class="flex justify-center mb-3 relative"><div id="mon-bubble" class="bubble text-center max-w-[260px]">${esc(isSleeping() ? 'Zzz…（夜深了，牠睡著了。點一下可以叫醒）' : monsterSay())}</div></div>
+            <div id="mon-stage" class="py-2 relative select-none" style="touch-action:pan-y">
+                ${(S.placed || []).slice(0, FURN_MAX).map((id, i) => { const f = FURN.find(x => x.id === id); return f ? `<span class="furn" style="${FURN_POS[i]}">${f.e}</span>` : ''; }).join('')}
+                ${isSleeping() ? monsterHTML(130).replace(/class="monster-wrap( awake)?"/, 'class="monster-wrap$1 sleeping"') + '<span class="zzz">💤</span><span class="zzz">💤</span>' : monsterHTML(130)}
+                ${(v => v && !isSleeping() ? `<button class="visitor" onclick="pokeVisitor()" aria-label="${esc(v.name)}"><span style="${emojiStyle(v)}">${formOf(v).e}</span></button>` : '')(visitorMon())}
+            </div>
+            <p class="text-[11px] text-center relative">點牠互動・在牠身上來回滑動可以撫摸</p>
         </div>
-        <p class="text-[11px] text-center relative" style="color:var(--muted)">點牠互動・在牠身上來回滑動可以撫摸</p>
         <div id="home-stats" class="nameplate p-3 mt-3"></div>
         <div class="grid grid-cols-4 gap-2 mt-3 relative">
             <button class="act" onclick="openFood()"><span class="i">🍎</span>餵食</button>
@@ -2652,7 +2771,6 @@ function renderMap() {
             <span class="spot-name">${boss ? name : `${i + 1}・${name}`}</span>
         </button>`;
     }).join('');
-    const deco = ISLE_DECO.map(([x, y], i) => `<span class="isle-deco" style="left:${x}%;top:${y}px">${[r.emoji, '🌼', '🌿', '🍀', '🌷', '🍃'][i % 6]}</span>`).join('');
     const m = activeMon();
     const at = pts[currentIdx === -1 ? STAGES_PER_REGION : currentIdx];
     const side = at[0] < 50 ? 1 : -1;
@@ -2660,12 +2778,11 @@ function renderMap() {
         <span class="isle-say">${currentIdx === -1 ? '這座島征服了！' : currentIdx === STAGES_PER_REGION ? '魔王就在前面…' : '下一站去這裡！'}</span>
         <span class="m" style="${emojiStyle(m)}">${formOf(m).e}</span></div>` : '';
     const map = `<div class="isle mt-3" style="height:${ISLE_H}px;--rt:${r.t}">
-        <div class="isle-land"></div>
         <svg viewBox="0 0 100 ${ISLE_H}" preserveAspectRatio="none" aria-hidden="true">
-            <path d="${curve}" fill="none" stroke="#f1e2b8" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <path d="${curve}" fill="none" stroke="#fff0c4" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
             <path d="${curve}" fill="none" stroke="${r.cd}" stroke-opacity=".35" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
         </svg>
-        ${deco}${paws}${spots}${mon}
+        ${paws}${spots}${mon}
     </div>`;
 
     $('tab-map').innerHTML = `
@@ -2703,7 +2820,6 @@ const ISLE_PLACES = [
 ];
 const ISLE_H = 740;
 const ISLE_PTS = [[30, 80], [70, 195], [32, 315], [68, 435], [32, 555], [60, 670]];
-const ISLE_DECO = [[84, 60], [12, 170], [88, 300], [10, 420], [87, 540], [13, 655], [92, 215], [92, 480]];
 function islePlaces(ri) { return ISLE_PLACES[ri % ISLE_PLACES.length]; }
 
 // 點地點：跳出探險卡，再出發
@@ -2789,7 +2905,7 @@ function renderDexList() {
     const head = G.dexRegion === 'wrong' && list.length ? `<div class="card p-3 mb-3 flex items-center gap-3" style="background:var(--red-t);border-color:#f5c2c2"><div class="flex-1 text-sm"><b>❌ 錯題本</b><div class="text-xs" style="color:var(--muted)">答錯過的單字會留在這裡，複習答對到熟練度 2 格就會畢業</div></div><button class="btn sm red" onclick="startReview('wrong')">練錯題</button></div>`
         : G.dexRegion === 'due' && list.length ? `<div class="card p-3 mb-3 flex items-center gap-3" style="background:var(--purple-t);border-color:#d6ccfa"><div class="flex-1 text-sm"><b>⏰ 今天該複習</b><div class="text-xs" style="color:var(--muted)">依遺忘曲線排程，準時複習記得最牢</div></div><button class="btn sm purple" onclick="startReview('due')">開始複習</button></div>` : '';
     if (!all.length) {
-        el.innerHTML = `<div class="card p-8 text-center"><div class="text-5xl mb-2">🕸️</div><div class="font-black text-lg">圖鑑還是空的</div><p class="text-sm mt-1 mb-4" style="color:var(--muted)">到冒險地圖抓到的單字都會收進這裡</p><button class="btn" onclick="goAdventure()">去抓第一個單字</button></div>`;
+        el.innerHTML = `<div class="card p-8 text-center"><div class="text-5xl mb-2">📖</div><div class="font-black text-lg">圖鑑還是空的</div><p class="text-sm mt-1 mb-4" style="color:var(--muted)">到冒險地圖抓到的單字都會收進這裡</p><button class="btn" onclick="goAdventure()">去抓第一個單字</button></div>`;
         return;
     }
     if (!list.length) { el.innerHTML = '<p class="text-center py-8" style="color:var(--muted)">找不到符合的單字</p>'; return; }
@@ -2877,7 +2993,7 @@ function renderMe() {
         ['正確率', `🎯 ${acc}%`], ['擊敗魔王', `👑 ${beaten}/${REGIONS.length}`], ['怪獸夥伴', `🐾 ${S.mons.length} 隻`]];
     $('tab-me').innerHTML = `
     <div class="passport mt-1">
-        <div class="pp-cover"><div class="pp-crest">🐾</div><div><div class="pp-title">LINGUAMON</div><div class="pp-sub">單字探險家護照</div></div></div>
+        <div class="pp-cover"><div class="pp-crest">📖</div><div><div class="pp-title">LINGUAMON</div><div class="pp-sub">單字探險家護照</div></div></div>
         <div class="pp-page">
             <div class="flex gap-3 items-center">
                 <div class="pp-photo">${m ? `<span style="${emojiStyle(m)}">${formOf(m).e}</span>` : '🐾'}</div>
@@ -3191,7 +3307,7 @@ function openShop() {
         body = `<div class="grid grid-cols-2 gap-3">${BGS.map(b => {
             const owned = S.bgs.includes(b.id), on = S.bg === b.id;
             return `<button class="goods ${on ? 'on' : ''}" style="padding:0;overflow:hidden" onclick="buyBg('${b.id}')">${owned ? '' : tag(`🪙 ${b.price}`, 'in')}
-                <div class="h-16 flex items-center justify-center gap-1 text-xl" style="background:linear-gradient(180deg, ${b.a}, ${b.b})">${b.deco.slice(0, 3).join('')}</div>
+                <div class="h-16" style="background:url(art/bg_${b.id}.webp) center / cover,linear-gradient(${b.a}, ${b.b})"></div>
                 <div class="p-2"><div class="font-black text-sm">${b.name}</div><div class="text-xs" style="color:${on ? 'var(--green-d)' : 'var(--muted)'}">${on ? '✓ 使用中' : owned ? '點擊使用' : '點擊購買'}</div></div></button>`; }).join('')}</div>`;
     } else if (G.shopTab === 'furn') {
         body = `<div class="grid grid-cols-4 gap-2" style="row-gap:.9rem">${FURN.map(f => {
@@ -3615,7 +3731,7 @@ function startCatch() {
         const g = G.game = { id: 'catch', words: gamePool(10), score: 0, hearts: 3, combo: 0, x: 50, items: [], t0: performance.now(), dur: 45000, lastSpawn: 0, keys: {}, dir: 1 };
         gameHead(`<span id="g-hearts">❤️❤️❤️</span>`);
         $('play-body').innerHTML = `<div class="tsign">🧺 接住「<b id="g-target"></b>」</div>
-            <div id="arena" class="arena" style="height:min(60dvh,520px);background:linear-gradient(180deg,#d9efff 0%,#eef8ff 55%,#e5f5df 100%)">
+            <div id="arena" class="arena" style="height:min(60dvh,520px);background:linear-gradient(#fffa,#fffa),url(art/bg_meadow.webp) center/cover">
                 <div style="position:absolute;left:0;right:0;bottom:0;height:16px;background:#bfe3a8"></div>
                 <div id="catcher" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:58px;line-height:1;transition:transform .1s"><span style="${emojiStyle(m)}">${formOf(m).e}</span></div>
             </div>
@@ -3721,7 +3837,7 @@ function startBubble() {
         const g = G.game = { id: 'bubble', words: gamePool(10), score: 0, combo: 0, items: [], t0: performance.now(), dur: 40000, penalty: 0, lastSpawn: 0 };
         gameHead();
         $('play-body').innerHTML = `<div class="tsign">🫧 戳破「<b id="g-target"></b>」</div>
-            <div id="arena" class="arena" style="height:min(64dvh,560px);background:linear-gradient(180deg,#e8f6ff 0%,#cbe9ff 100%)"></div>`;
+            <div id="arena" class="arena" style="height:min(64dvh,560px);background:linear-gradient(#fffa,#fffa),url(art/bg_beach.webp) center/cover"></div>`;
         newBubbleTarget(g);
         g.raf = requestAnimationFrame(bubbleLoop);
     });
@@ -3988,7 +4104,6 @@ function renderBattle() {
     $('play-head').innerHTML = `<button class="btn white sm" onclick="confirmQuit()" aria-label="離開">✕</button><div class="flex-1 font-black">⚔️ VS ${esc(b.t.name)}</div>`;
     $('play-body').innerHTML = `
     <div class="battle-field">
-        <div class="awning"></div>
         <div class="hp-card" style="top:36px;right:8px">
             <div class="flex justify-between text-sm font-black"><span>${esc(b.foe.name)}</span><span>Lv.${b.foe.lv} ${elOf(b.foe.sp).e}</span></div>
             ${hpBar(b.foe, 'var(--green)')}<div class="text-[11px] text-right hp-num" style="color:var(--muted)">${Math.max(0, Math.ceil(b.foe.hp))}/${b.foe.max}</div>
